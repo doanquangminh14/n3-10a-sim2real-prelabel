@@ -1,0 +1,3 @@
+name: E8_bdd_oracle
+desc: "Mức trần (oracle): ảnh thật BDD100K train, cùng số lượng với tập train của E1"
+data: configs/bdd_oracle.yaml

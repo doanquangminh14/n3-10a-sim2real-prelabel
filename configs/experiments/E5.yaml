@@ -1,0 +1,5 @@
+name: E5_fewshot1
+desc: "Pilot 2: khởi tạo từ E4, fine-tune trên sim + 1% ảnh BDD100K train có nhãn"
+model: runs/E4_mix_strongaug/weights/best.pt
+data: configs/sim_mix_fs1.yaml
+augment: strong

@@ -1,0 +1,3 @@
+name: E1_shift
+desc: "Baseline: chỉ SHIFT, augmentation mặc định"
+data: configs/sim.yaml

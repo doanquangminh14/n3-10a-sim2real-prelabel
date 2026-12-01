@@ -1,0 +1,3 @@
+name: E0_coco_pretrain
+desc: "Đối chứng: YOLO26s pretrain COCO, không train thêm (lớp COCO ánh xạ sang 6 lớp chung)"
+data: null                 # không train

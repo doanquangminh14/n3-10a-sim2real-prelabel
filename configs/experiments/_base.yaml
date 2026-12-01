@@ -1,0 +1,24 @@
+# Giá trị chung cho MỌI thí nghiệm (Bước 3: giữ nguyên model, imgsz, epochs, seed).
+model: yolo26s.pt          # pretrain COCO (ảnh thật) -> luôn báo cáo kèm E0
+augment: default
+eval_sim: [shift_val, vkitti2_val]   # sim-val dùng chung để chênh mAP so sánh được giữa các thí nghiệm
+train:
+  imgsz: 960
+  epochs: 50
+  batch: 16                # RTX 3050 6GB: hạ xuống 4-8; Kaggle T4/P100: 16
+  seed: 0
+  deterministic: true
+  workers: 4
+  patience: 20
+  cos_lr: true
+  plots: true
+
+# Dùng khi augment: strong (E4 trở đi). Ngoài các tham số này, train.py thêm
+# augmentation Albumentations: mưa/sương/lóa, nhiễu, mờ, màu, nén ảnh.
+strong_hyp:
+  hsv_h: 0.03
+  hsv_s: 0.9
+  hsv_v: 0.6
+  translate: 0.2
+  scale: 0.7
+  mixup: 0.15

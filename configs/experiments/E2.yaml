@@ -1,0 +1,3 @@
+name: E2_vkitti2
+desc: "Chỉ Virtual KITTI 2 (chỉ có lớp xe), so sánh hai nguồn sim"
+data: configs/vkitti2.yaml

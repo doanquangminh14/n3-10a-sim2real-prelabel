@@ -1,0 +1,25 @@
+# Dữ liệu và kết quả train: KHÔNG đẩy lên git
+data/
+runs/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.cache
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Công cụ
+wandb/
+.fiftyone/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

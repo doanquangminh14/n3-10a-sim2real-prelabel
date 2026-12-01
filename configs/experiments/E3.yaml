@@ -1,0 +1,3 @@
+name: E3_mix
+desc: "Trộn nguồn: SHIFT + Virtual KITTI 2"
+data: configs/sim_mix.yaml

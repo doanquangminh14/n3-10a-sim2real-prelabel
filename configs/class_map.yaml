@@ -1,0 +1,53 @@
+# Bảng ghép lớp chung: MỘT nơi duy nhất. Mọi script đọc file này.
+# Chỉ số lớp YOLO theo đúng thứ tự trong `classes`.
+
+classes:
+  - car          # 0
+  - truck        # 1
+  - bus          # 2
+  - pedestrian   # 3
+  - motorcycle   # 4
+  - bicycle      # 5
+
+# Tên lớp gốc (chữ thường) -> lớp chung.
+#   null   = bỏ hẳn nhãn này
+#   ignore = bỏ khỏi train/đánh giá (giống null), nhưng được đếm riêng trong log
+#            để biết đã loại bao nhiêu
+source_maps:
+  vkitti2:
+    car: car
+    van: car
+    truck: truck
+  shift:
+    car: car
+    truck: truck
+    bus: bus
+    pedestrian: pedestrian
+    motorcycle: motorcycle
+    bicycle: bicycle
+  bdd100k:
+    car: car
+    truck: truck
+    bus: bus
+    pedestrian: pedestrian
+    motorcycle: motorcycle
+    motor: motorcycle        # tên cũ trong bản 2018
+    bicycle: bicycle
+    bike: bicycle            # tên cũ trong bản 2018
+    rider: ignore            # quyết định Bước 0: bỏ khỏi đánh giá
+    train: null
+    trailer: null
+    other vehicle: null
+    other person: null
+    traffic light: null      # sim không có lớp này
+    traffic sign: null       # sim không có lớp này
+
+# Quy tắc lọc nhãn: áp DÙNG CHUNG cho sim và real.
+# Kích thước tính theo tỉ lệ chiều cao/rộng ảnh, vì 3 bộ có độ phân giải khác nhau
+# (VKITTI2 1242x375, SHIFT 1280x800, BDD100K 1280x720).
+filters:
+  min_height_frac: 0.015     # box cao < 1.5% chiều cao ảnh -> bỏ
+  min_width_frac: 0.005      # box rộng < 0.5% chiều rộng ảnh -> bỏ
+  min_visible_frac: 0.5      # sau khi cắt theo khung ảnh, còn < 50% diện tích gốc -> bỏ
+  # Chỉ áp cho bộ có thông tin che khuất (VKITTI2: occupancy_ratio)
+  min_occupancy: 0.15        # phần không bị che < 15% -> bỏ (vật gần như bị che hoàn toàn)

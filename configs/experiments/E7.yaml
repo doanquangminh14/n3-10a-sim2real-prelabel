@@ -1,0 +1,5 @@
+name: E7_pseudo
+desc: "Pilot 3: khởi tạo từ E4, train lại trên sim + pseudo-label BDD100K (scripts/pseudo_label.py)"
+model: runs/E4_mix_strongaug/weights/best.pt
+data: configs/sim_mix_pseudo.yaml
+augment: strong

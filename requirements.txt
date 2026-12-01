@@ -1,0 +1,14 @@
+# Cài PyTorch có CUDA trước, theo https://pytorch.org/get-started/locally/
+# ví dụ: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+ultralytics>=8.4          # YOLO26
+numpy
+pandas
+pyyaml
+pillow
+opencv-python
+albumentations           # augmentation mạnh (E4)
+pycocotools              # mAP chuẩn COCO để đối chiếu
+matplotlib               # biểu đồ báo cáo
+tabulate                 # bảng markdown trong timing_report.py
+fiftyone                 # (tùy chọn) xem nhãn và dự đoán
+tensorboard              # (tùy chọn) theo dõi train

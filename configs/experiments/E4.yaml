@@ -1,0 +1,4 @@
+name: E4_mix_strongaug
+desc: "Pilot 1: như E3 + augmentation mạnh / domain randomization"
+data: configs/sim_mix.yaml
+augment: strong
