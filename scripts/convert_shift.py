@@ -108,9 +108,51 @@ def main():
         parts = member.replace("\\", "/").split("/")
         return "/".join(parts[-2:]) if len(parts) >= 2 else None
 
+    # Ánh xạ (chuỗi, số khung) -> khóa, dùng khi ảnh nằm trong video .mp4
+    by_seq: dict[str, dict[int, str]] = {}
+    for fr in frames:
+        by_seq.setdefault(fr["videoName"], {})[frame_index(fr)] = f"{fr['videoName']}/{fr['name']}"
+    frame_mismatch = []
+
+    def take_video(fileobj, seq: str) -> None:
+        """Bản videos trên Hugging Face lưu mỗi chuỗi thành <seq>.mp4: cắt khung theo số thứ tự."""
+        import tempfile
+
+        import cv2
+        need = by_seq.get(seq, {})
+        if not need:
+            return
+        if all((out / "images" / f"{wanted[k]}.jpg").exists() for k in need.values()):
+            got.update(need.values())  # đã cắt từ lần chạy trước: bỏ qua, không giải mã lại
+            return
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+            tmp.write(fileobj.read())
+        cap = cv2.VideoCapture(tmp.name)
+        idx = 0
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            k = need.get(idx)
+            if k:
+                dst = out / "images" / f"{wanted[k]}.jpg"
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if not dst.exists():
+                    cv2.imwrite(str(dst), frame, [cv2.IMWRITE_JPEG_QUALITY, 95])
+                got.add(k)
+            idx += 1
+        cap.release()
+        Path(tmp.name).unlink(missing_ok=True)
+        if idx - 1 < max(need):
+            frame_mismatch.append((seq, idx, max(need) + 1))
+
     if img.suffix == ".tar":
         with tarfile.open(img) as tf:
             for i, m in enumerate(tf):
+                if m.isfile() and m.name.endswith(".mp4"):
+                    take_video(tf.extractfile(m), Path(m.name).stem)
+                    print(f"\r  video {i}: đã lấy {len(got)}/{len(wanted)} ảnh", end="", flush=True)
+                    continue
                 k = key_of(m.name)
                 if m.isfile() and k in wanted:
                     dst = out / "images" / f"{wanted[k]}.jpg"
@@ -145,9 +187,15 @@ def main():
     meta = [r for r, k in zip(meta, wanted) if k in got]
     write_meta(out / "meta.csv", meta)
     print(conv.report())
+    if frame_mismatch:
+        print(f"CẢNH BÁO: {len(frame_mismatch)} video ít khung hơn nhãn, vd (chuỗi, số khung video, số khung nhãn):",
+              frame_mismatch[:5])
     print(f"Số ảnh: {len(meta)}  | số chuỗi: {len({r['group'] for r in meta})}  "
           f"| thiếu ảnh: {len(wanted) - len(got)}  | ra: {out}")
 
 
 if __name__ == "__main__":
+    from common import start_log
+
+    start_log(__file__)
     main()

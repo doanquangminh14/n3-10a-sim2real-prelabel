@@ -270,4 +270,7 @@ def append_csv(rep: dict, classes: list[str], args) -> None:
 
 
 if __name__ == "__main__":
+    from common import start_log
+
+    start_log(__file__)
     main()

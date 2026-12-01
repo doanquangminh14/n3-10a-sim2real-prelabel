@@ -1,0 +1,13 @@
+# thời gian : 2026-12-01 22:32:05
+# lệnh      : python.exe D:\repo_github\n3-10a-sim2real-prelabel/scripts/convert_vkitti2.py --textgt D:\data/vkitti2/textgt --rgb D:\data/vkitti2/rgb
+# commit    : 19139ad (có thay đổi chưa commit trong scripts/configs)
+# DATA_ROOT : D:\data
+
+[log] experiments\logs\20261201-223205_convert_vkitti2.log
+[vkitti2] thống kê nhãn:
+  filtered:occluded                51564
+  filtered:too_small               28374
+  filtered:truncated               30314
+  kept:car                         151764
+  kept:truck                       3019
+Số ảnh: 21260  | thiếu ảnh gốc: 0  | ra: D:\data\yolo\vkitti2

@@ -25,6 +25,57 @@ DATA_ROOT = Path(os.environ.get("SIM2REAL_DATA", "D:/data"))
 YOLO_ROOT = DATA_ROOT / "yolo"
 
 
+LOG_DIR = REPO_ROOT / "experiments" / "logs"
+
+
+class _Tee:
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+            st.flush()
+        return len(s)
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+    def isatty(self):
+        return False
+
+
+def start_log(script: str) -> Path:
+    """Ghi lại MỌI lần chạy script làm bằng chứng: lệnh, thời gian, commit git, toàn bộ output.
+
+    File: experiments/logs/<ngày-giờ>_<script>.log (được commit lên git).
+    """
+    import datetime as dt
+    import subprocess
+    import sys
+
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    now = dt.datetime.now()
+    name = Path(script).stem
+    path = LOG_DIR / f"{now:%Y%m%d-%H%M%S}_{name}.log"
+    try:
+        commit = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(REPO_ROOT), "status", "--porcelain", "scripts", "configs"],
+                               capture_output=True, text=True).stdout.strip()
+    except OSError:
+        commit, dirty = "?", ""
+    f = open(path, "w", encoding="utf-8")
+    f.write(f"# thời gian : {now:%Y-%m-%d %H:%M:%S}\n# lệnh      : {' '.join([Path(sys.executable).name, *sys.argv])}\n"
+            f"# commit    : {commit}{' (có thay đổi chưa commit trong scripts/configs)' if dirty else ''}\n"
+            f"# DATA_ROOT : {DATA_ROOT}\n\n")
+    sys.stdout = _Tee(sys.__stdout__ if sys.stdout is None else sys.stdout, f)
+    sys.stderr = _Tee(sys.__stderr__ if sys.stderr is None else sys.stderr, f)  # cả lỗi / traceback
+    print(f"[log] {path.relative_to(REPO_ROOT)}")
+    return path
+
+
 def load_class_map(path: Path | None = None) -> dict:
     with open(path or CONFIG_DIR / "class_map.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)

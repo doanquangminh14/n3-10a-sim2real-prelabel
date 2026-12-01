@@ -1,7 +1,11 @@
 # Sinh tự động bởi scripts/make_splits.py. Trên Kaggle/Colab chỉ cần sửa `path`.
 path: D:/data/yolo
-train: vkitti2_train.txt
-val: vkitti2_val.txt
+train:
+- shift_train.txt
+- vkitti2_train.txt
+val:
+- shift_val.txt
+- vkitti2_val.txt
 names:
   0: car
   1: truck

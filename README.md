@@ -55,7 +55,7 @@ python scripts/convert_bdd100k.py --split train
 python scripts/preview_labels.py --dataset vkitti2 -n 30
 
 # 4. Chia tập cố định + sinh configs/*.yaml
-python scripts/make_splits.py                  # thêm --shift-from-val khi mới có SHIFT val
+python scripts/make_splits.py --shift-from-val   # hiện chỉ có SHIFT val; bỏ cờ khi có SHIFT train
 
 # 5. Thí nghiệm (mỗi lệnh train rồi tự đánh giá 2 miền, ghi experiments/results.csv)
 python scripts/train.py E0                     # đối chứng: COCO pretrain, không train
@@ -80,12 +80,26 @@ Các notebook chỉ gọi lại code trong `scripts/` (qua `scripts/nb_utils.py`
 
 | Notebook | Xem gì |
 |---|---|
+| [00_chuan_bi_du_lieu](notebooks/00_chuan_bi_du_lieu.ipynb) | **Nhật ký Bước 1 có bằng chứng**: môi trường, mã băm file gốc, output chuyển đổi, ảnh kiểm tra, chia tập |
 | [01_du_lieu](notebooks/01_du_lieu.ipynb) | Số ảnh, số box theo lớp, kích thước box, ngày/đêm/thời tiết, ảnh mẫu kèm nhãn |
 | [02_chia_tap](notebooks/02_chia_tap.ipynb) | Kích thước các tập, kiểm tra rò rỉ giữa các tập, cơ cấu lớp |
 | [03_train](notebooks/03_train.ipynb) | Chạy một thí nghiệm E0–E8 (có chế độ thử nhanh), đường cong loss / mAP |
 | [04_danh_gia](notebooks/04_danh_gia.ipynb) | Bảng kết quả, chênh mAP sim–real, AP theo lớp, theo điều kiện, đường cong fine-tune |
 | [05_prelabel](notebooks/05_prelabel.ipynb) | Ảnh đúng / sai / sót, chọn ngưỡng conf theo recall–precision, xuất COCO cho CVAT |
 | [06_thoi_gian](notebooks/06_thoi_gian.ipynb) | Thời gian gán từ đầu vs sửa pre-label, tỉ lệ tiết kiệm, chất lượng nhãn cuối |
+
+**Bằng chứng mỗi lần chạy:** mọi script tự ghi `experiments/logs/<ngày-giờ>_<script>.log`
+(lệnh, thời điểm, commit git, toàn bộ output kể cả lỗi), dù chạy từ notebook hay terminal.
+
+## Nguồn dữ liệu thực tế đang dùng
+
+| Bộ | Nguồn | Lưu ý |
+|---|---|---|
+| Virtual KITTI 2 | trang Naver Labs (chính thức) | MD5 khớp; chỉ camera 0 |
+| SHIFT | bản chép lại Hugging Face `KevinConnorLee/SHIFT`, `discrete/videos/val/front` | máy chủ chính thức sập ([shift-dev#79](https://github.com/SysCV/shift-dev/issues/79), [#80](https://github.com/SysCV/shift-dev/issues/80)); SHA256 khớp với giá trị HF; ảnh cắt từ video 10 fps, lấy 1/10 khung; chưa có SHIFT train nên chia **SHIFT val theo chuỗi** (400 train / 100 val) |
+| BDD100K | `BDD100K.zip` từ Kaggle (chép lại) | nhãn **bản 2018**, không phải Detection 2020 |
+
+Khác biệt định nghĩa nhãn đã thấy: `bicycle` của SHIFT bao cả người lẫn xe, BDD100K tách `bicycle` và `rider`.
 
 ## Thí nghiệm
 

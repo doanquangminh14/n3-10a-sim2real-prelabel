@@ -169,4 +169,7 @@ def write_data_yamls() -> None:
 
 
 if __name__ == "__main__":
+    from common import start_log
+
+    start_log(__file__)
     main()

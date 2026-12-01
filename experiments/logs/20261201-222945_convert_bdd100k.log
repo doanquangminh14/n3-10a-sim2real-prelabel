@@ -1,0 +1,21 @@
+# thời gian : 2026-12-01 22:29:45
+# lệnh      : python.exe D:\repo_github\n3-10a-sim2real-prelabel/scripts/convert_bdd100k.py --split train
+# commit    : 19139ad (có thay đổi chưa commit trong scripts/configs)
+# DATA_ROOT : D:\data
+
+[log] experiments\logs\20261201-222945_convert_bdd100k.log
+70000 ảnh trong D:\data\bdd100k\images\100k\train
+Đọc D:\data\bdd100k\labels\bdd100k_labels_images_train.json ...
+[bdd100k] thống kê nhãn:
+  dropped:traffic light            186117
+  dropped:traffic sign             239686
+  dropped:train                    136
+  filtered:too_small               36672
+  ignored:rider                    4517
+  kept:bicycle                     7165
+  kept:bus                         11558
+  kept:car                         678359
+  kept:motorcycle                  2956
+  kept:pedestrian                  89989
+  kept:truck                       29716
+Số ảnh: 69863  | thiếu ảnh: 0  | ra: D:\data\yolo\bdd100k_train

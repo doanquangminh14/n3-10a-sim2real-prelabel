@@ -1,0 +1,7 @@
+# thời gian : 2026-12-01 22:30:33
+# lệnh      : python.exe D:\repo_github\n3-10a-sim2real-prelabel/scripts/preview_labels.py --dataset bdd100k_val -n 30
+# commit    : 19139ad (có thay đổi chưa commit trong scripts/configs)
+# DATA_ROOT : D:\data
+
+[log] experiments\logs\20261201-223033_preview_labels.log
+Đã vẽ 30 ảnh vào D:\repo_github\n3-10a-sim2real-prelabel\runs\preview\bdd100k_val
