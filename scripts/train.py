@@ -82,8 +82,8 @@ def main():
         cmd = [sys.executable, str(Path(__file__).with_name("evaluate.py")), "--exp", args.exp,
                "--model", str(weights), "--imgsz", str(cfg["train"]["imgsz"]),
                "--sim", *cfg.get("eval_sim", ["shift_val"]), "--note", cfg.get("desc", "")]
-        if args.eval_max_images:
-            cmd += ["--max-images", str(args.eval_max_images)]
+        if args.eval_max_images:  # chạy thử: không ghi vào experiments/results.csv
+            cmd += ["--max-images", str(args.eval_max_images), "--no-csv"]
         if args.device is not None:
             cmd += ["--device", args.device]
         subprocess.run(cmd, check=True)

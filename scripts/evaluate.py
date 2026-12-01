@@ -178,7 +178,8 @@ def main():
         print(f"[{'+'.join(list_names)}] {len(imgs)} ảnh")
         return predict_all(model, imgs, args.imgsz, args.batch, args.device, remap)
 
-    out_dir = REPO_ROOT / "runs" / "eval" / args.exp
+    # chạy thử trên một phần ảnh -> thư mục riêng, không lẫn với kết quả thật
+    out_dir = REPO_ROOT / "runs" / "eval" / (args.exp + ("_quick" if args.max_images else ""))
     out_dir.mkdir(parents=True, exist_ok=True)
     report: dict = {"exp": args.exp, "model": args.model, "imgsz": args.imgsz}
 

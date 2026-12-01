@@ -64,10 +64,12 @@ def main():
             p = line.split()
             boxes[(int(p[0]), int(p[1]))].append(p)
         frames = sorted({f for f, _ in boxes})
-        # Frame không có box nào sẽ không xuất hiện trong bbox.txt: lấy đủ dải frame
-        all_frames = range(0, (max(frames) + 1) if frames else 0, args.stride)
         for cam in args.cameras:
             img_dir = args.rgb / scene / variation / "frames" / "rgb" / f"Camera_{cam}"
+            # Frame không có box nào không xuất hiện trong bbox.txt: lấy dải frame theo ảnh có thật
+            n_img = len(list(img_dir.glob("rgb_*.jpg"))) if img_dir.exists() else 0
+            n_frames = max(n_img, (max(frames) + 1) if frames else 0)
+            all_frames = range(0, n_frames, args.stride)
             size = None
             for frame in all_frames:
                 src = img_dir / f"rgb_{frame:05d}.jpg"

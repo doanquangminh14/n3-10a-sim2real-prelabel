@@ -30,6 +30,7 @@ source_maps:
     truck: truck
     bus: bus
     pedestrian: pedestrian
+    person: pedestrian       # tên cũ trong bản 2018
     motorcycle: motorcycle
     motor: motorcycle        # tên cũ trong bản 2018
     bicycle: bicycle

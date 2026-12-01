@@ -1,22 +1,28 @@
 """SHIFT (discrete, camera front) -> YOLO.
 
-Đầu vào (do download.py của SHIFT DevKit tải về):
-    <root>/discrete/images/<split>/front/det_2d.json   nhãn dạng Scalabel
-    <root>/discrete/images/<split>/front/img.zip        ảnh: <videoName>/<frame>_img_front.jpg
-      (hoặc thư mục đã giải nén, truyền bằng --img)
+Đầu vào: <root>/discrete/<images|videos>/<split>/front/
+    det_2d.json      nhãn dạng Scalabel: frames[] gồm name, videoName, frameIndex, labels[].box2d
+    img.zip / img.tar / img/   ảnh: <videoName>/<frame>_img_front.jpg
+    seq.csv          (tùy chọn) thời tiết, thời điểm của từng chuỗi
+
+    images = 1 khung hình/giây (bản chính thức, download.py --framerate images)
+    videos = 10 khung hình/giây (bản chép lại trên Hugging Face khi máy chủ chính thức sập).
+             Mặc định chỉ lấy 1 trên 10 khung hình (--every 10) để tương đương bản images.
 
 Đầu ra: <YOLO_ROOT>/shift_<split>/{images,labels,meta.csv}
-    tên ảnh: <videoName>_<name>
-    group  : videoName (chuỗi), để chia tập theo chuỗi
+    tên ảnh: <videoName>_<frame>    group: videoName (để chia tập theo chuỗi)
 
 Ví dụ:
-    python scripts/convert_shift.py --split val
-    python scripts/convert_shift.py --split train --max-per-seq 10   # giới hạn số ảnh mỗi chuỗi
+    python scripts/convert_shift.py --split val                    # tự chọn images hoặc videos
+    python scripts/convert_shift.py --split val --every 20          # thưa hơn
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import re
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -25,54 +31,59 @@ from common import DATA_ROOT, YOLO_ROOT, Converter, link_or_copy, write_labels, 
 SHIFT_W, SHIFT_H = 1280, 800
 
 
+def find_base(root: Path, split: str, framerate: str | None) -> Path:
+    for fr in ([framerate] if framerate else ["images", "videos"]):
+        base = root / "discrete" / fr / split / "front"
+        if (base / "det_2d.json").exists():
+            return base
+    raise SystemExit(f"Không thấy det_2d.json trong {root}/discrete/<images|videos>/{split}/front")
+
+
+def frame_index(fr: dict) -> int:
+    if fr.get("frameIndex") is not None:
+        return int(fr["frameIndex"])
+    m = re.match(r"(\d+)", fr["name"])
+    return int(m.group(1)) if m else 0
+
+
+def read_seq_csv(path: Path) -> dict[str, dict]:
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {r["video"]: r for r in csv.DictReader(f)}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", default="val")
     ap.add_argument("--root", type=Path, default=DATA_ROOT / "shift")
-    ap.add_argument("--ann", type=Path, default=None, help="mặc định <root>/discrete/images/<split>/front/det_2d.json")
-    ap.add_argument("--img", type=Path, default=None, help="img.zip hoặc thư mục ảnh đã giải nén")
+    ap.add_argument("--framerate", choices=["images", "videos"], default=None, help="mặc định: tự tìm")
+    ap.add_argument("--every", type=int, default=None, help="lấy 1 trên N khung hình (mặc định 10 với videos, 1 với images)")
+    ap.add_argument("--ann", type=Path, default=None)
+    ap.add_argument("--img", type=Path, default=None, help="img.zip / img.tar / thư mục ảnh")
     ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--max-per-seq", type=int, default=0, help="0 = lấy hết")
     args = ap.parse_args()
 
-    base = args.root / "discrete" / "images" / args.split / "front"
+    base = find_base(args.root, args.split, args.framerate)
+    every = args.every or (10 if base.parent.parent.name == "videos" else 1)
     ann = args.ann or base / "det_2d.json"
-    img = args.img or (base / "img.zip" if (base / "img.zip").exists() else base / "img")
+    img = args.img or next((p for p in (base / "img.zip", base / "img.tar", base / "img") if p.exists()), base / "img")
     out = args.out or YOLO_ROOT / f"shift_{args.split}"
+    seq_info = read_seq_csv(base / "seq.csv")
+    print(f"Nguồn: {base}  | lấy 1/{every} khung hình  | ảnh: {img.name}")
 
     print(f"Đọc {ann} ...")
     with open(ann, encoding="utf-8") as f:
         data = json.load(f)
     frames = data["frames"] if isinstance(data, dict) else data
+    frames = [fr for fr in frames if frame_index(fr) % every == 0]
 
-    zf = zipfile.ZipFile(img) if img.suffix == ".zip" else None
-    zip_names = set(zf.namelist()) if zf else set()
-
+    # 1) Nhãn + danh sách ảnh cần lấy
     conv = Converter("shift")
-    meta, per_seq, missing = [], {}, 0
+    meta, wanted = [], {}  # wanted: "<seq>/<name>" -> stem
     for fr in frames:
         seq, name = fr["videoName"], fr["name"]
-        if args.max_per_seq and per_seq.get(seq, 0) >= args.max_per_seq:
-            continue
         stem = f"{seq}_{Path(name).stem}"
-        dst = out / "images" / f"{stem}.jpg"
-        rel = f"{seq}/{name}"
-        if zf:
-            member = next((m for m in (rel, f"img/{rel}", f"front/{rel}") if m in zip_names), None)
-            if member is None:
-                missing += 1
-                continue
-            if not dst.exists():
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytes(zf.read(member))
-        else:
-            src = img / rel
-            if not src.exists():
-                missing += 1
-                continue
-            link_or_copy(src, dst)
-        per_seq[seq] = per_seq.get(seq, 0) + 1
-
         lines = []
         for lab in fr.get("labels") or []:
             b = lab.get("box2d")
@@ -82,15 +93,60 @@ def main():
             if line:
                 lines.append(line)
         write_labels(out / "labels" / f"{stem}.txt", lines)
+        wanted[f"{seq}/{name}"] = stem
         attrs = fr.get("attributes") or {}
-        meta.append({"stem": stem, "group": seq, "frame": fr.get("frameIndex", ""),
-                     "timeofday": attrs.get("timeofday_coarse", attrs.get("timeofday", "")),
-                     "weather": attrs.get("weather_coarse", attrs.get("weather", "")),
-                     "n_boxes": len(lines),
-                     **{f"attr_{k}": v for k, v in attrs.items()}})
+        si = seq_info.get(seq, {})
+        meta.append({"stem": stem, "group": seq, "frame": frame_index(fr),
+                     "timeofday": attrs.get("timeofday_coarse") or si.get("start_timeofday_fine", ""),
+                     "weather": attrs.get("weather_coarse") or si.get("start_weather_fine", ""),
+                     "town": si.get("town", ""), "n_boxes": len(lines)})
+
+    # 2) Ảnh: đọc thẳng từ file nén, chỉ lấy ảnh cần
+    got = set()
+
+    def key_of(member: str) -> str | None:
+        parts = member.replace("\\", "/").split("/")
+        return "/".join(parts[-2:]) if len(parts) >= 2 else None
+
+    if img.suffix == ".tar":
+        with tarfile.open(img) as tf:
+            for i, m in enumerate(tf):
+                k = key_of(m.name)
+                if m.isfile() and k in wanted:
+                    dst = out / "images" / f"{wanted[k]}.jpg"
+                    if not dst.exists():
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        dst.write_bytes(tf.extractfile(m).read())
+                    got.add(k)
+                if i % 20000 == 0:
+                    print(f"\r  quét tar: {i} mục, đã lấy {len(got)}/{len(wanted)} ảnh", end="", flush=True)
+            print()
+    elif img.suffix == ".zip":
+        with zipfile.ZipFile(img) as zf:
+            for n in zf.namelist():
+                k = key_of(n)
+                if k in wanted:
+                    dst = out / "images" / f"{wanted[k]}.jpg"
+                    if not dst.exists():
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        dst.write_bytes(zf.read(n))
+                    got.add(k)
+    else:
+        for k, stem in wanted.items():
+            src = img / k
+            if src.exists():
+                link_or_copy(src, out / "images" / f"{stem}.jpg")
+                got.add(k)
+
+    # Bỏ nhãn của ảnh không tìm thấy, để YOLO không gặp nhãn mồ côi
+    for k, stem in wanted.items():
+        if k not in got:
+            (out / "labels" / f"{stem}.txt").unlink(missing_ok=True)
+    meta = [r for r, k in zip(meta, wanted) if k in got]
     write_meta(out / "meta.csv", meta)
     print(conv.report())
-    print(f"Số ảnh: {len(meta)}  | số chuỗi: {len(per_seq)}  | thiếu ảnh: {missing}  | ra: {out}")
+    print(f"Số ảnh: {len(meta)}  | số chuỗi: {len({r['group'] for r in meta})}  "
+          f"| thiếu ảnh: {len(wanted) - len(got)}  | ra: {out}")
 
 
 if __name__ == "__main__":

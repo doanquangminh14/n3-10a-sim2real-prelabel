@@ -41,7 +41,7 @@ D:/data/
 
 ```bash
 # 1. Tải dữ liệu: xem QUY_TRINH.md mục 1a. Giải nén VKITTI2:
-#    tar -xf D:/data/vkitti2/vkitti_2.0.3_rgb.tar -C D:/data/vkitti2/rgb --strip-components=1
+#    tar -xf D:/data/vkitti2/vkitti_2.0.3_rgb.tar -C D:/data/vkitti2/rgb --exclude "*/Camera_1/*"   (chỉ dùng camera 0)
 #    tar -xzf D:/data/vkitti2/vkitti_2.0.3_textgt.tar.gz -C D:/data/vkitti2/textgt
 
 # 2. Chuyển sang YOLO (in thống kê giữ/lọc nhãn theo lớp)
@@ -72,6 +72,20 @@ python scripts/prelabel.py --model runs/<model_tot_nhat>/weights/best.pt --sourc
 # 7. Sau khi gán nhãn trên CVAT, ghi experiments/timing_log.csv (mẫu: timing_log_template.csv)
 python scripts/timing_report.py --exports runs/cvat_exports --gt runs/prelabel/bdd_timing/gt_bdd100k.json
 ```
+
+## Notebook
+
+Mở bằng VS Code / Jupyter, chọn kernel Python của `.venv` (đã đăng ký tên **Python (.venv sim2real)**).
+Các notebook chỉ gọi lại code trong `scripts/` (qua `scripts/nb_utils.py`), không có logic riêng.
+
+| Notebook | Xem gì |
+|---|---|
+| [01_du_lieu](notebooks/01_du_lieu.ipynb) | Số ảnh, số box theo lớp, kích thước box, ngày/đêm/thời tiết, ảnh mẫu kèm nhãn |
+| [02_chia_tap](notebooks/02_chia_tap.ipynb) | Kích thước các tập, kiểm tra rò rỉ giữa các tập, cơ cấu lớp |
+| [03_train](notebooks/03_train.ipynb) | Chạy một thí nghiệm E0–E8 (có chế độ thử nhanh), đường cong loss / mAP |
+| [04_danh_gia](notebooks/04_danh_gia.ipynb) | Bảng kết quả, chênh mAP sim–real, AP theo lớp, theo điều kiện, đường cong fine-tune |
+| [05_prelabel](notebooks/05_prelabel.ipynb) | Ảnh đúng / sai / sót, chọn ngưỡng conf theo recall–precision, xuất COCO cho CVAT |
+| [06_thoi_gian](notebooks/06_thoi_gian.ipynb) | Thời gian gán từ đầu vs sửa pre-label, tỉ lệ tiết kiệm, chất lượng nhãn cuối |
 
 ## Thí nghiệm
 

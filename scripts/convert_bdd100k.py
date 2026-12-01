@@ -4,7 +4,8 @@
 
 Đầu vào (sau khi giải nén 2 gói tải từ bdd-data.berkeley.edu):
     <root>/images/100k/<split>/*.jpg
-    <root>/labels/det_20/det_<split>.json    (kiểm tra lại tên thật sau khi giải nén)
+    <root>/labels/det_20/det_<split>.json    (Detection 2020)
+      hoặc <root>/labels/bdd100k_labels_images_<split>.json  (bản 2018, có trong gói BDD100K.zip của đội)
 
 Mỗi phần tử JSON: {"name", "attributes": {"weather","timeofday","scene"},
                     "labels": [{"category", "attributes": {"occluded","truncated"}, "box2d": {...}}]}
@@ -37,9 +38,18 @@ def main():
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    ann = args.ann or args.root / "labels" / "det_20" / f"det_{args.split}.json"
+    if args.ann:
+        ann = args.ann
+    else:  # Detection 2020 (det_20) nếu có, không thì bản 2018 (bdd100k_labels_images_*.json)
+        cands = [args.root / "labels" / "det_20" / f"det_{args.split}.json",
+                 args.root / "labels" / f"bdd100k_labels_images_{args.split}.json"]
+        ann = next((c for c in cands if c.exists()), cands[0])
     img = args.img or args.root / "images" / "100k" / args.split
     out = args.out or YOLO_ROOT / f"bdd100k_{args.split}"
+
+    # Một số bản chép lại chia ảnh vào thư mục con (vd train/trainA, train/testB): tìm đệ quy theo tên
+    index = {p.name: p for p in img.rglob("*.jpg")}
+    print(f"{len(index)} ảnh trong {img}")
 
     print(f"Đọc {ann} ...")
     with open(ann, encoding="utf-8") as f:
@@ -48,8 +58,8 @@ def main():
     conv = Converter("bdd100k")
     meta, missing = [], 0
     for fr in frames:
-        src = img / fr["name"]
-        if not src.exists():
+        src = index.get(fr["name"])
+        if src is None:
             missing += 1
             continue
         stem = Path(fr["name"]).stem
