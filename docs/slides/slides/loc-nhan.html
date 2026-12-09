@@ -1,0 +1,38 @@
+<section id="loc-nhan" class="alt">
+<p class="eyebrow">Bước 2 · Ghép lớp và lọc nhãn</p>
+<h2>Cùng một bộ lọc cho cả ảnh mô phỏng và ảnh thật</h2>
+<div class="row" style="gap:48px">
+<div class="col" style="width:560px; flex:none">
+<h3>Quy tắc lọc</h3>
+<ul style="font-size:28px; line-height:1.45">
+<li>Box cao &lt; 1,5% hoặc rộng &lt; 0,5% ảnh</li>
+<li>Nằm ngoài khung &gt; 50%</li>
+<li>Bị che &gt; 85% (khi bộ dữ liệu có thông tin)</li>
+</ul>
+<h3 style="margin-top:24px">Ghép lớp</h3>
+<ul style="font-size:28px; line-height:1.45">
+<li>VKITTI2: Van → car</li>
+<li>SHIFT: bus → car (xe van nhỏ)</li>
+<li>BDD100K: person → pedestrian, motor → motorcycle, bike → bicycle</li>
+<li>Bỏ rider, đèn, biển báo, tàu</li>
+</ul>
+</div>
+<div class="col grow">
+<table style="font-size:28px">
+<tr><th style="width:28%">Bộ</th><th style="text-align:right">Box giữ</th><th style="text-align:right">Lọc nhỏ</th><th style="text-align:right">Lọc che / cắt</th><th style="text-align:right">Tỉ lệ giữ</th></tr>
+<tr><td>VKITTI2</td><td style="text-align:right">154.783</td><td style="text-align:right">28.374</td><td style="text-align:right">81.878</td><td style="text-align:right">58%</td></tr>
+<tr><td>SHIFT val</td><td style="text-align:right">152.637</td><td style="text-align:right">58.629</td><td style="text-align:right">—</td><td style="text-align:right">72%</td></tr>
+<tr><td>BDD train</td><td style="text-align:right">819.743</td><td style="text-align:right">36.672</td><td style="text-align:right">—</td><td style="text-align:right">96%</td></tr>
+</table>
+<p class="note" style="margin-top:24px">Tỉ lệ giữ tính trên box thuộc lớp chung. BDD100K còn bỏ 425.939 box lớp ngoài (đèn, biển báo, tàu) và 4.517 box rider.</p>
+<p class="note">Ảnh mô phỏng có nhiều box rất nhỏ hoặc bị che mà người thật không gán. Không lọc thì model học vẽ cả những box đó.</p>
+</div>
+</div>
+<aside>Bước hai là chuyển nhãn sang định dạng YOLO. Việc quan trọng nhất ở bước này là làm cho ba bộ dữ liệu nói cùng một ngôn ngữ.
+
+Thứ nhất là ghép lớp. Mỗi bộ gọi tên xe một kiểu, nên mình dùng một bảng ghép lớp duy nhất, thống nhất sáu lớp. Ví dụ Virtual KITTI 2 có xe van thì ghép vào car, BDD100K có person thì ghép thành pedestrian. Các lớp mà ảnh mô phỏng không có, như đèn giao thông và biển báo, mình bỏ. Lớp rider của BDD, tức người đang lái xe máy hoặc xe đạp, cũng bỏ khỏi cả train lẫn đánh giá.
+
+Thứ hai là một bộ lọc dùng chung: bỏ box quá nhỏ, box nằm ngoài khung ảnh hơn một nửa, và box của vật bị che gần hết. Bảng bên phải cho thấy số box giữ lại và số box bị lọc. Ảnh mô phỏng bị lọc nhiều hơn ảnh thật, vì mô phỏng có rất nhiều xe ở xa hoặc bị che mà người gán nhãn thật sẽ không vẽ. Nếu không lọc thì model sẽ học cách vẽ cả những box đó.
+
+Riêng dòng thứ hai trong phần ghép lớp, SHIFT bus thành car, là kết quả của một phát hiện mà mình sẽ trình bày ở slide sau.</aside>
+</section>

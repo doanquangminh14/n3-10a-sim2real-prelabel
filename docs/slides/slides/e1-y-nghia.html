@@ -1,0 +1,24 @@
+<section id="e1-y-nghia" class="alt">
+<p class="eyebrow">Ý nghĩa của kết quả E1</p>
+<h2>E1 chưa dùng để pre-label được</h2>
+<table style="font-size:32px">
+<tr><th style="width:46%">Đo trên ảnh thật BDD (10.000 ảnh)</th><th style="text-align:right">E0 · chưa train</th><th style="text-align:right">E1 · học SHIFT</th><th style="text-align:right">Thay đổi</th></tr>
+<tr><td>Recall tại conf 0,25</td><td style="text-align:right">52,6%</td><td style="text-align:right">33,0%</td><td style="text-align:right">−19,6</td></tr>
+<tr><td>Precision tại conf 0,25</td><td style="text-align:right">76,5%</td><td style="text-align:right">71,7%</td><td style="text-align:right">−4,8</td></tr>
+<tr><td>mAP@0.5 ban ngày</td><td style="text-align:right">49,3</td><td style="text-align:right">20,9</td><td style="text-align:right">−28,4</td></tr>
+<tr><td>mAP@0.5 ban đêm</td><td style="text-align:right">35,2</td><td style="text-align:right">11,0</td><td style="text-align:right">−24,2</td></tr>
+</table>
+<div class="row" style="margin-top:40px">
+<div class="card rise" style="--i:1"><h3>Với người gán nhãn</h3><p class="body muted">E1 vẽ sẵn được 1/3 số vật. 2/3 còn lại vẫn phải vẽ tay.</p></div>
+<div class="card rise" style="--i:2"><h3>Với đề tài</h3><p class="body muted">Chỉ học ảnh mô phỏng là chưa đủ. Mốc cần vượt trên ảnh thật là 45,8 của E0.</p></div>
+</div>
+<aside>Vậy kết quả E1 cho mình biết điều gì?
+
+Nhìn từ phía người gán nhãn: tại ngưỡng pre-label, recall của E1 là ba mươi ba phần trăm. Tức là cứ ba vật trong ảnh thì model chỉ vẽ sẵn được một, hai vật còn lại người vẫn phải vẽ tay. Model gốc E0 được hơn năm mươi hai phần trăm. Precision thì gần như giữ được, khoảng bảy mươi hai phần trăm. Nói cách khác, những gì E1 vẽ ra thì phần lớn là đúng, nhưng nó bỏ sót quá nhiều.
+
+Ban đêm vẫn là điểm yếu: chỉ còn 11 điểm, so với 20,9 ban ngày.
+
+Nhìn từ phía đề tài: kết quả này trả lời rằng chỉ học ảnh mô phỏng thì chưa đủ để pre-label ảnh thật. Model gốc chưa train còn tốt hơn. Cách hiểu hợp lý là khi học thuần ảnh mô phỏng, model thích nghi với kiểu ảnh đó và mất bớt khả năng nhận ảnh thật có được từ COCO.
+
+Đây không phải là thất bại. Baseline thấp là điều đã dự đoán trước trong quy trình. Giá trị của nó là cho mình một mốc rõ ràng: mọi cải tiến sau này phải thu hẹp được mức chênh 56 điểm, và muốn thật sự có ích thì phải vượt 45,8 trên ảnh thật.</aside>
+</section>

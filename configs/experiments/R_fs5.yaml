@@ -1,0 +1,10 @@
+name: R_fs5
+desc: "Đối chứng chỉ ảnh thật: YOLO26s + 3.493 ảnh BDD train (cùng ảnh với E1_fs5), không có ảnh mô phỏng, 15 epoch"
+model: yolo26s.pt
+data: configs/r_fs5.yaml
+augment: default
+eval_weights: last       # như E1_fs5: lấy epoch cuối, không chọn epoch theo điểm
+train:                   # giữ y hệt E1_fs5 để so sánh công bằng
+  epochs: 15
+  batch: 8
+  save_period: 5

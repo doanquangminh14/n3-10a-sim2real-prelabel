@@ -44,20 +44,41 @@ def strong_augmentations():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("exp", help="E0..E8")
+    ap.add_argument("exp", help="E0..E8, E1_fs5 (tên file trong configs/experiments)")
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--batch", type=int)
     ap.add_argument("--fraction", type=float, help="chỉ dùng một phần tập train (thử nhanh)")
     ap.add_argument("--device", default=None)
     ap.add_argument("--no-eval", action="store_true")
     ap.add_argument("--eval-max-images", type=int, default=0)
+    ap.add_argument("--resume", action="store_true",
+                    help="train tiếp từ runs/<name>/weights/last.pt; kèm --epochs để đổi tổng số epoch")
     args = ap.parse_args()
 
     cfg = load_exp(args.exp)
     name = cfg["name"]
-    weights = REPO_ROOT / "runs" / name / "weights" / "best.pt"
+    # eval_weights: last = lấy epoch cuối, không chọn epoch theo điểm val (dùng khi val khác miền với mục tiêu)
+    weights = REPO_ROOT / "runs" / name / "weights" / f"{cfg.get('eval_weights', 'best')}.pt"
 
-    if cfg.get("data"):
+    if args.resume:
+        import torch
+        from ultralytics import YOLO
+
+        last = weights.with_name("last.pt")
+        ckpt = torch.load(last, map_location="cpu", weights_only=False)
+        old = ckpt["train_args"]["epochs"]
+        if args.epochs and args.epochs != old:
+            if args.epochs <= ckpt["epoch"] + 1:
+                raise SystemExit(f"Đã train {ckpt['epoch'] + 1} epoch, --epochs phải lớn hơn số đó.")
+            ckpt["train_args"]["epochs"] = args.epochs
+            torch.save(ckpt, last)
+        if cfg.get("augment") == "strong":
+            print("CẢNH BÁO: train tiếp không nạp lại augmentation Albumentations (không lưu được trong checkpoint).")
+        print(f"[{args.exp}] train tiếp từ {last}: đã xong {ckpt['epoch'] + 1} epoch, "
+              f"tổng epoch {old} -> {ckpt['train_args']['epochs']}")
+        YOLO(str(last)).train(resume=True)
+        cfg["desc"] = f"{cfg.get('desc', '')} ({ckpt['train_args']['epochs']} epoch, dừng rồi train tiếp từ epoch {ckpt['epoch'] + 1})"
+    elif cfg.get("data"):
         from ultralytics import YOLO
 
         model_path = cfg["model"]

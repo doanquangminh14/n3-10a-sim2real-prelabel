@@ -1,0 +1,22 @@
+<section id="chia-tap">
+<p class="eyebrow">Bước 3 · Chia tập</p>
+<h2>Các tập cố định, chia theo chuỗi và cảnh</h2>
+<table style="font-size:26px">
+<tr><th style="width:16%">Tập</th><th style="width:13%; text-align:right">Số ảnh</th><th style="width:38%">Lấy từ</th><th>Ý nghĩa</th></tr>
+<tr><td>sim-train</td><td style="text-align:right">38.560</td><td>SHIFT 20.000 (400 chuỗi) + VKITTI2 18.560 (4 cảnh)</td><td>Ảnh mô phỏng để dạy model</td></tr>
+<tr><td>sim-val</td><td style="text-align:right">7.700</td><td>SHIFT 5.000 (100 chuỗi) + VKITTI2 2.700 (Scene06)</td><td>Đo mAP trên mô phỏng</td></tr>
+<tr><td>real-val</td><td style="text-align:right">10.000</td><td>BDD val: ngày 5.258 · đêm 3.929 · rạng sáng/chạng vạng 778</td><td>Đo mAP trên ảnh thật, không bao giờ dùng để train</td></tr>
+<tr><td>real-fewshot</td><td style="text-align:right">699 / 3.493</td><td>BDD train, 1% và 5%</td><td>Thêm một ít ảnh thật có nhãn</td></tr>
+<tr><td>pseudo-pool</td><td style="text-align:right">66.270</td><td>BDD train, bỏ nhãn</td><td>Ảnh thật để model tự gán nhãn</td></tr>
+<tr><td>oracle</td><td style="text-align:right">20.000</td><td>BDD train, bằng số ảnh SHIFT train</td><td>Mức trần: chỉ học ảnh thật</td></tr>
+<tr><td>real-timing</td><td style="text-align:right">100</td><td>BDD train, tách riêng</td><td>Đo thời gian gán nhãn</td></tr>
+</table>
+<p class="note" style="margin-top:24px">Kiểm tra rò rỉ (notebook 02): 0 ảnh, 0 chuỗi SHIFT và 0 cảnh VKITTI2 trùng giữa train và val, nên điểm đo trên val không bị “nhìn trộm” từ train.</p>
+<aside>Bước ba là chia tập. Mình chia thành bảy tập cố định, danh sách file được lưu lại để cả nhóm dùng chung.
+
+Tập sim-train gồm ba mươi tám nghìn năm trăm sáu mươi ảnh mô phỏng, và sim-val gồm bảy nghìn bảy trăm ảnh để đo trên mô phỏng. Tập real-val là mười nghìn ảnh BDD, dùng để đo trên ảnh thật, và nguyên tắc là không bao giờ đem đi train.
+
+Các tập còn lại là chuẩn bị cho những thí nghiệm sau: tập few-shot một phần trăm và năm phần trăm ảnh thật có nhãn, tập pseudo-pool là ảnh thật bỏ nhãn để model tự gán, tập oracle là mức trần khi chỉ học ảnh thật, và một trăm ảnh dành riêng cho bài đo thời gian gán nhãn.
+
+Điểm quan trọng là cách chia. Mình chia theo chuỗi video và theo cảnh, không chia ngẫu nhiên từng khung hình. Lý do: các khung hình trong cùng một chuỗi rất giống nhau, nếu một khung nằm trong train và khung bên cạnh nằm trong val thì điểm đo sẽ cao một cách giả tạo. Mình đã kiểm tra bằng notebook, không có ảnh, không có chuỗi SHIFT và không có cảnh Virtual KITTI nào vừa nằm ở train vừa nằm ở tập kiểm tra.</aside>
+</section>

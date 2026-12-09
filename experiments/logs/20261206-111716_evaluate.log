@@ -1,0 +1,36 @@
+# thời gian : 2026-12-06 11:17:16
+# lệnh      : python.exe D:\repo_github\n3-10a-sim2real-prelabel\scripts\evaluate.py --exp E1 --model D:\repo_github\n3-10a-sim2real-prelabel\runs\E1_shift\weights\best.pt --imgsz 960 --sim shift_val vkitti2_val --note Baseline: chỉ SHIFT, augmentation mặc định --max-images 300 --no-csv
+# commit    : 20bd915 (có thay đổi chưa commit trong scripts/configs)
+# DATA_ROOT : D:\data
+
+[log] experiments\logs\20261206-111716_evaluate.log
+[shift_val+vkitti2_val] 300 ảnh
+  dự đoán 16/300  dự đoán 32/300  dự đoán 48/300  dự đoán 64/300  dự đoán 80/300  dự đoán 96/300  dự đoán 112/300  dự đoán 128/300  dự đoán 144/300  dự đoán 160/300  dự đoán 176/300  dự đoán 192/300  dự đoán 208/300  dự đoán 224/300  dự đoán 240/300  dự đoán 256/300  dự đoán 272/300  dự đoán 288/300  dự đoán 300/300
+[bdd_val] 300 ảnh
+  dự đoán 16/300  dự đoán 32/300  dự đoán 48/300  dự đoán 64/300  dự đoán 80/300  dự đoán 96/300  dự đoán 112/300  dự đoán 128/300  dự đoán 144/300  dự đoán 160/300  dự đoán 176/300  dự đoán 192/300  dự đoán 208/300  dự đoán 224/300  dự đoán 240/300  dự đoán 256/300  dự đoán 272/300  dự đoán 288/300  dự đoán 300/300
+
+              mAP50  mAP50-95
+sim-val         1.0       0.3
+real-val        0.3       0.1
+chênh           0.6       0.2   (mất 66% mAP50)
+
+AP50 từng lớp (sim / real, số box real):
+  car           1.9 /   1.6   n=3009
+  truck         1.5 /   0.1   n=142
+  bus           -   /   0.0   n=65
+  pedestrian    1.0 /   0.2   n=369
+  motorcycle    0.3 /   0.1   n=8
+  bicycle       0.0 /   0.0   n=24
+
+Tại conf=0.25: recall 0.0%, precision 50.0% (IoU 0.5)
+  timeofday_dawn_dusk          mAP50   0.5  (25 ảnh)
+  timeofday_daytime            mAP50   0.4  (172 ảnh)
+  timeofday_night              mAP50   0.1  (102 ảnh)
+  timeofday_undefined          mAP50   0.0  (1 ảnh)
+  weather_clear                mAP50   0.4  (154 ảnh)
+  weather_overcast             mAP50   0.4  (41 ảnh)
+  weather_partly_cloudy        mAP50   0.9  (23 ảnh)
+  weather_rainy                mAP50   0.6  (20 ảnh)
+  weather_snowy                mAP50   0.4  (20 ảnh)
+  weather_undefined            mAP50   0.4  (42 ảnh)
+Chi tiết: D:\repo_github\n3-10a-sim2real-prelabel\runs\eval\E1_quick\report.json

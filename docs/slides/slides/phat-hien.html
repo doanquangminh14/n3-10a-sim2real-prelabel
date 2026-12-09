@@ -1,0 +1,19 @@
+<section id="phat-hien">
+<p class="eyebrow">Kết luận</p>
+<h2>Bốn điều rút ra đến hiện tại</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1">
+<div class="card rise" style="--i:1"><p class="label">Khoảng cách Sim2Real</p><h3>Mất 76% mAP khi sang ảnh thật</h3><p class="body muted">E1: 73,5 trên ảnh mô phỏng, 17,6 trên ảnh thật.</p></div>
+<div class="card rise" style="--i:2"><p class="label">So với model gốc</p><h3>Học thuần mô phỏng chưa có lợi</h3><p class="body muted">Trên ảnh thật, E1 đạt 17,6, thấp hơn E0 (45,8).</p></div>
+<div class="card rise" style="--i:3"><p class="label">Định nghĩa nhãn</p><h3>Phải kiểm tra nhãn trước khi train</h3><p class="body muted">“Bus” của SHIFT là xe van: đã sửa. Box bicycle của SHIFT bao cả người lái: chưa xử lý.</p></div>
+<div class="card rise" style="--i:4"><p class="label">Giới hạn của số liệu</p><h3>Ba điểm cần nói rõ khi báo cáo</h3><p class="body muted">Mô phỏng không có xe buýt; mới có SHIFT val; BDD dùng nhãn bản 2018.</p></div>
+</div>
+<aside>Tóm lại, mình rút ra bốn điều.
+
+Một, khoảng cách giữa mô phỏng và ảnh thật là rất lớn. Model mất khoảng bảy mươi sáu phần trăm mAP khi chuyển sang ảnh thật.
+
+Hai, học thuần ảnh mô phỏng chưa có lợi. Trên ảnh thật, E1 còn thấp hơn model gốc chưa train.
+
+Ba, bài học về dữ liệu: phải kiểm tra định nghĩa nhãn trước khi train. Nhãn bus của SHIFT thực ra là xe van, mình đã sửa. Nhãn xe đạp của SHIFT bao cả người lái, điểm này mình đã biết nhưng chưa xử lý.
+
+Bốn, có ba giới hạn cần nói thẳng. Dữ liệu mô phỏng không có xe buýt thật, nên điểm lớp bus của E1 trên ảnh thật bằng không. Nếu chỉ tính năm lớp còn lại thì điểm trên ảnh thật là khoảng 21, chênh khoảng 52 điểm, kết luận không đổi. Mình mới có SHIFT val, phải tách ra để train. Và nhãn BDD100K là bản 2018.</aside>
+</section>

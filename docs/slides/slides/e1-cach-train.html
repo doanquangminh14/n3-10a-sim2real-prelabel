@@ -1,0 +1,44 @@
+<section id="e1-cach-train" class="alt">
+<p class="eyebrow">Thí nghiệm E1 · baseline học thuần ảnh mô phỏng</p>
+<h2>Train 25 epoch, mAP trên SHIFT ổn định từ epoch 13</h2>
+<div class="row" style="gap:40px; align-items:flex-start">
+<div style="position:relative; width:1160px; height:500px; flex:none">
+<svg aria-label="Đường cong mAP@0.5 trên SHIFT val theo epoch khi train E1: tăng từ 0,680 ở epoch 1 lên 0,777 ở epoch 15 rồi ổn định quanh 0,771 đến epoch 25" width="1160" height="470" viewBox="0 0 1160 470" xmlns="http://www.w3.org/2000/svg">
+<line x1="70" y1="40" x2="1080" y2="40" stroke="#D5D0C4" stroke-width="2"/>
+<line x1="70" y1="182.9" x2="1080" y2="182.9" stroke="#D5D0C4" stroke-width="2"/>
+<line x1="70" y1="325.7" x2="1080" y2="325.7" stroke="#D5D0C4" stroke-width="2"/>
+<line x1="70" y1="440" x2="1080" y2="440" stroke="#8A93A6" stroke-width="2"/>
+<line x1="406.67" y1="40" x2="406.67" y2="440" stroke="#A8470F" stroke-width="3" stroke-dasharray="10 8"/>
+<polyline points="70,382.9 112.08,328.6 154.17,371.4 196.25,325.7 238.33,268.6 280.42,254.3 322.5,222.9 364.58,177.1 406.67,182.9 448.75,154.3 490.83,160 532.92,142.9 575,122.9 617.08,128.6 659.17,105.7 701.25,117.1 743.33,134.3 785.42,114.3 827.5,117.1 869.58,125.7 911.67,122.9 953.75,125.7 995.83,122.9 1037.92,125.7 1080,122.9" fill="none" stroke="#2A78D6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="659.17" cy="105.7" r="8" fill="#EB6834"/>
+<circle cx="1080" cy="122.9" r="7" fill="#2A78D6"/>
+</svg>
+<p class="tk" style="left:0; top:24px">80</p>
+<p class="tk" style="left:0; top:167px">75</p>
+<p class="tk" style="left:0; top:310px">70</p>
+<p class="tx" style="left:30px; top:448px">1</p>
+<p class="tx" style="left:198px; top:448px">5</p>
+<p class="tx" style="left:409px; top:448px">10</p>
+<p class="tx" style="left:619px; top:448px">15</p>
+<p class="tx" style="left:830px; top:448px">20</p>
+<p class="tx" style="left:1040px; top:448px">25</p>
+<p class="small" style="position:absolute; left:418px; top:340px; width:300px; color:#A8470F">epoch 9: đổi tổng số epoch từ 50 xuống 25, chạy tiếp từ checkpoint</p>
+<p class="small" style="position:absolute; left:529px; top:56px; width:260px; text-align:center; font-weight:600">đỉnh 77,7 (epoch 15)</p>
+</div>
+<div class="col grow">
+<div class="card rise" style="--i:1; padding:22px 28px; gap:8px"><p class="label">Dữ liệu train</p><p class="num" style="font-size:36px">SHIFT 20.000 ảnh</p><p class="label">400 chuỗi</p></div>
+<div class="card rise" style="--i:2; padding:22px 28px; gap:8px"><p class="label">Cấu hình</p><p class="num" style="font-size:36px">25 epoch · 960 px</p><p class="label">batch 8 · seed 0 · YOLO26s pretrain COCO</p></div>
+<div class="card rise" style="--i:3; padding:22px 28px; gap:8px"><p class="label">Thời gian train</p><p class="num" style="font-size:36px">khoảng 12 giờ</p><p class="label">RTX 3050 6 GB</p></div>
+</div>
+</div>
+<p class="note" style="margin-top:12px">mAP@0.5 trên SHIFT val (5.000 ảnh), mỗi điểm là một epoch. Trục dọc: mAP@0.5 (%).</p>
+<aside>Đây là thí nghiệm E1, baseline của đề tài: dạy model chỉ bằng ảnh mô phỏng SHIFT, không dùng ảnh thật.
+
+Cấu hình: bắt đầu từ model YOLO26s đã pretrain trên COCO, train trên hai mươi nghìn ảnh SHIFT, ảnh đầu vào chín trăm sáu mươi điểm, batch tám vì card đồ họa chỉ có sáu gigabyte, hạt giống ngẫu nhiên cố định bằng không để chạy lại được.
+
+Biểu đồ bên trái là mAP trên tập kiểm tra SHIFT sau mỗi epoch. Model học nhanh trong mười lăm epoch đầu: từ 68 lên 77,7, rồi đi ngang quanh 77 cho đến epoch hai mươi lăm. Vì vậy dừng ở hai mươi lăm epoch là hợp lý.
+
+Một chi tiết về cách làm: kế hoạch ban đầu là năm mươi epoch. Để rút ngắn thời gian, mình dừng sau epoch chín, đổi tổng số epoch xuống hai mươi lăm rồi cho chạy tiếp từ checkpoint đã lưu. Phần chín epoch đầu không bị mất. Mình đã thêm tùy chọn chạy tiếp này vào script train, và ghi chú rõ trong bảng kết quả là E1 train hai mươi lăm epoch, có dừng rồi chạy tiếp. Tổng thời gian khoảng mười hai giờ.
+
+Lưu ý nhỏ: đường cong này đo trên SHIFT năm nghìn ảnh nên khác một chút so với con số 73,5 ở slide sau, vì con số đó đo trên cả SHIFT và Virtual KITTI.</aside>
+</section>

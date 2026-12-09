@@ -88,6 +88,15 @@ def main():
         lists["vkitti2_train"] = paths("vkitti2", [r for r in rows if r["group"] not in vs])
         lists["vkitti2_val"] = paths("vkitti2", [r for r in rows if r["group"] in vs])
 
+    # Bản nhỏ để train nhanh: 1/4 khung của MỌI chuỗi (khung liền nhau gần giống nhau)
+    if "shift_train" in lists:
+        lists["shift_train_quarter"] = sorted(lists["shift_train"])[::4]
+        lists["shift_val_fifth"] = sorted(lists["shift_val"])[::5]   # chỉ để theo dõi khi train
+        # Ca khó: mọi khung ban đêm trong shift_train (BDD val có 3.929 ảnh đêm để chấm; sương mù chỉ có 13)
+        ds = "shift_val" if args.shift_from_val else "shift_train"
+        night = set(paths(ds, [r for r in read_meta(ds) if r["timeofday"] == "night"]))
+        lists["shift_train_night"] = [x for x in sorted(lists["shift_train"]) if x in night]
+
     # ---- BDD100K val ----
     if exists("bdd100k_val"):
         rows = sorted(read_meta("bdd100k_val"), key=lambda r: r["stem"])
@@ -163,6 +172,9 @@ def write_data_yamls() -> None:
     dump("sim_mix_fs1.yaml", sim_tr + ["bdd_fewshot_1pct"], sim_va, require="bdd_fewshot_1pct")  # E5
     dump("sim_mix_fs5.yaml", sim_tr + ["bdd_fewshot_5pct"], sim_va, require="bdd_fewshot_5pct")  # E6
     dump("sim_mix_pseudo.yaml", sim_tr + ["bdd_pseudo"], sim_va, require="bdd_pseudo")  # E7
+    dump("e1_fs5.yaml", ["shift_train_quarter", "bdd_fewshot_5pct"], ["shift_val_fifth"], require="bdd_fewshot_5pct")  # E1_fs5
+    dump("r_fs5.yaml", ["bdd_fewshot_5pct"], ["shift_val_fifth"], require="bdd_fewshot_5pct")  # R_fs5: đối chứng không sim
+    dump("e1_fs5_night.yaml", ["shift_train_night", "bdd_fewshot_5pct"], ["shift_val_fifth"], require="shift_train_night")  # E1_fs5_night
     dump("bdd_oracle.yaml", ["bdd_oracle"], ["bdd_val"], require="bdd_oracle")          # E8
     dump("bdd_val.yaml", [], ["bdd_val"])                                               # real-val
     dump("bdd_test.yaml", [], ["bdd_test"])

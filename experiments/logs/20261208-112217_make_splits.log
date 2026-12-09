@@ -1,0 +1,37 @@
+# thời gian : 2026-12-08 11:22:17
+# lệnh      : python.exe scripts/make_splits.py --shift-from-val
+# commit    : 20bd915 (có thay đổi chưa commit trong scripts/configs)
+# DATA_ROOT : D:\data
+
+[log] experiments\logs\20261208-112217_make_splits.log
+  shift_train                            20000 ảnh
+  shift_val                               5000 ảnh
+  vkitti2_train                          18560 ảnh
+  vkitti2_val                             2700 ảnh
+  shift_train_quarter                     5000 ảnh
+  shift_val_fifth                         1000 ảnh
+  bdd_val                                10000 ảnh
+  bdd_val_timeofday_dawn_dusk              778 ảnh
+  bdd_val_timeofday_daytime               5258 ảnh
+  bdd_val_timeofday_night                 3929 ảnh
+  bdd_val_timeofday_undefined               35 ảnh
+  bdd_val_weather_clear                   5346 ảnh
+  bdd_val_weather_foggy                     13 ảnh
+  bdd_val_weather_overcast                1239 ảnh
+  bdd_val_weather_partly_cloudy            738 ảnh
+  bdd_val_weather_rainy                    738 ảnh
+  bdd_val_weather_snowy                    769 ảnh
+  bdd_val_weather_undefined               1157 ảnh
+  bdd_timing                               100 ảnh
+  bdd_fewshot_1pct                         699 ảnh
+  bdd_fewshot_5pct                        3493 ảnh
+  bdd_pseudo_pool                        66270 ảnh
+  bdd_oracle                             20000 ảnh
+  -> configs/sim.yaml
+  -> configs/vkitti2.yaml
+  -> configs/sim_mix.yaml
+  -> configs/sim_mix_fs1.yaml
+  -> configs/sim_mix_fs5.yaml
+  -> configs/e1_fs5.yaml
+  -> configs/bdd_oracle.yaml
+  -> configs/bdd_val.yaml

@@ -21,7 +21,8 @@ source_maps:
   shift:
     car: car
     truck: truck
-    bus: bus
+    bus: car                 # "bus" của SHIFT là xe van nhỏ (VW T2), BDD100K gán van là car
+                             # bằng chứng: runs/debug_bus/bus_crops.jpg, 06/12/2026
     pedestrian: pedestrian
     motorcycle: motorcycle
     bicycle: bicycle

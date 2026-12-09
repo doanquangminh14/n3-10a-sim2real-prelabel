@@ -2,6 +2,9 @@
 và chia sẵn 2 nửa A/B cho bài đo thời gian (Bước 5).
 
     python scripts/prelabel.py --model runs/E6_fewshot5/weights/best.pt --source bdd_timing --conf 0.25
+    python scripts/prelabel.py --model yolo26s.pt --source bdd_val --n 100 --out runs/prelabel/thu_E0   # chạy thử
+
+Nhận model train trên 6 lớp chung, hoặc model COCO gốc (E0, tự ánh xạ lớp như evaluate.py).
 
 Ra thư mục runs/prelabel/<source>/:
     images/                ảnh để tạo task CVAT (copy, có thể nén zip để upload)
@@ -22,7 +25,7 @@ from pathlib import Path
 from PIL import Image
 
 from common import REPO_ROOT, load_class_map
-from evaluate import read_gt, read_list
+from evaluate import COCO_TO_COMMON, read_gt, read_list
 
 
 def coco(images: list[dict], anns: list[dict], classes: list[str]) -> dict:
@@ -38,6 +41,7 @@ def main():
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--device", default=None)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--n", type=int, default=None, help="chỉ lấy ngẫu nhiên n ảnh (theo --seed) để chạy thử")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -46,21 +50,30 @@ def main():
     classes = load_class_map()["classes"]
     src = Path(args.source)
     imgs = sorted(src.glob("*.jpg")) if src.is_dir() else read_list(args.source)
+    if args.n and args.n < len(imgs):
+        imgs = sorted(random.Random(args.seed).sample(imgs, args.n))
     out = args.out or REPO_ROOT / "runs" / "prelabel" / (src.name if src.is_dir() else args.source)
     (out / "images").mkdir(parents=True, exist_ok=True)
 
     model = YOLO(args.model)
-    if [model.names[i] for i in sorted(model.names)] != classes:
-        raise SystemExit("Model phải được train trên 6 lớp chung (configs/class_map.yaml).")
+    names = model.names
+    if [names[i] for i in sorted(names)] == classes:
+        remap = {i: i for i in names}
+    elif len(names) == 80 and names.get(2) == "car":  # model COCO gốc (E0)
+        remap = {i: classes.index(COCO_TO_COMMON[n]) for i, n in names.items() if n in COCO_TO_COMMON}
+        print("Model COCO: ánh xạ", {names[k]: classes[v] for k, v in remap.items()})
+    else:
+        raise SystemExit("Model phải là COCO gốc hoặc train trên 6 lớp chung (configs/class_map.yaml).")
 
     images, anns, gt_anns, has_gt = [], [], [], True
     for i, p in enumerate(imgs, 1):
         shutil.copy2(p, out / "images" / p.name)
         w, h = Image.open(p).size
         images.append({"id": i, "file_name": p.name, "width": w, "height": h})
-        r = next(iter(model.predict(str(p), imgsz=args.imgsz, conf=args.conf, device=args.device, verbose=False)))
+        r = next(iter(model.predict(str(p), imgsz=args.imgsz, conf=args.conf, device=args.device,
+                                    classes=list(remap), verbose=False)))
         for (x1, y1, x2, y2), c, s in zip(r.boxes.xyxy.tolist(), r.boxes.cls.tolist(), r.boxes.conf.tolist()):
-            anns.append({"id": len(anns) + 1, "image_id": i, "category_id": int(c) + 1,
+            anns.append({"id": len(anns) + 1, "image_id": i, "category_id": remap[int(c)] + 1,
                          "bbox": [round(x1, 2), round(y1, 2), round(x2 - x1, 2), round(y2 - y1, 2)],
                          "area": round((x2 - x1) * (y2 - y1), 2), "iscrowd": 0,
                          "score": round(s, 4), "attributes": {"score": round(s, 4)}})
