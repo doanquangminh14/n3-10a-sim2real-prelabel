@@ -1,0 +1,10 @@
+name: E1_ft5
+desc: "Học sim trước rồi fine-tune chỉ bằng ảnh thật: E1 + 3.493 ảnh BDD train, không trộn sim, 15 epoch"
+model: runs/E1_shift/weights/best.pt
+data: configs/r_fs5.yaml
+augment: default
+eval_weights: last       # như E1_fs5: lấy epoch cuối, không chọn epoch theo điểm
+train:                   # giữ y hệt E1_fs5 để so sánh công bằng
+  epochs: 15
+  batch: 8
+  save_period: 5

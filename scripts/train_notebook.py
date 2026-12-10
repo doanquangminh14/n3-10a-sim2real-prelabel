@@ -28,6 +28,7 @@ from evaluate import match, box_iou
 from train import load_exp
 U.setup_style()
 EXP = "@EXP@"
+MODELS = @MODELS@   # các model đặt cạnh nhau để so
 cfg = load_exp(EXP); RUN = REPO / "runs" / cfg["name"]
 print(EXP, "·", cfg["desc"])'''
 
@@ -56,7 +57,7 @@ plt.show()
 t = h["time"].to_numpy(); t = t + np.concatenate([[0], np.cumsum(np.where(np.diff(t) < 0, t[:-1], 0))])  # cộng dồn khi train tiếp
 print(f"Đã train {len(h)}/{used['epochs']} epoch, tổng {t[-1] / 3600:.1f} giờ")'''
 
-SCORE = '''R = {e: json.loads(f.read_text(encoding="utf-8")) for e in dict.fromkeys(("E0", "E1", "R_fs5", "E1_fs5", "E1_fs5_night", "R_fs5_night", EXP))
+SCORE = '''R = {e: json.loads(f.read_text(encoding="utf-8")) for e in dict.fromkeys(MODELS + [EXP])
      if (f := REPO / "runs/eval" / e / "report.json").exists()}
 if EXP not in R: print("CHƯA có điểm của", EXP)
 def row(x):
@@ -87,7 +88,7 @@ def compare(gb, gc, pb, pc):
     return ok, found
 
 P = REPO / "runs/prelabel"
-order = [e for e in ("E0", "E1", "R_fs5", "E1_fs5", "E1_fs5_night", "R_fs5_night") if e != EXP] + sorted(p.name[4:] for p in P.glob(f"thu_{EXP}_ep*")) + [EXP]
+order = [e for e in MODELS if e != EXP] + sorted(p.name[4:] for p in P.glob(f"thu_{EXP}_ep*")) + [EXP]
 order = [e for e in dict.fromkeys(order) if (P / f"thu_{e}/prelabels_all.json").exists()]
 PRE = {e: load(P / f"thu_{e}/prelabels_all.json") for e in order}; GT = load(P / "thu_E0/gt_bdd100k.json")
 assert all(set(PRE[e]) == set(GT) for e in order), "các model phải chạy trên cùng bộ ảnh"
@@ -103,11 +104,21 @@ VIEW = '''def view(e, f):
     im = U.draw_boxes(im, [(c, *b) for b, c, m in zip(pb, pc, ok) if m], color=U.STATUS["good"], width=3)
     im = U.draw_boxes(im, [(c, *b) for b, c, m in zip(pb, pc, ok) if not m], color=U.STATUS["critical"], dashed=True, width=3)
     return im, f"{e} · đúng {ok.sum()} · thừa/sai {(~ok).sum()} · sót {(~found).sum()} / {len(gb)}"
-ref = "R_fs5" if "R_fs5" in PRE and EXP not in ("E0", "E1", "R_fs5") else "E1"   # model có sim đặt cạnh model chỉ ảnh thật
+real_only = "R_day" if "day" in EXP else "R_fs1" if "fs1" in EXP or "ft1" in EXP else "R_fs5"
+ref = real_only if real_only in PRE and EXP not in ("E0", "E1", real_only) else "E1"   # model có sim đặt cạnh model chỉ ảnh thật
 show = [e for e in dict.fromkeys(("E0", ref, EXP)) if e in PRE]
 pick = np.random.default_rng(0).choice(sorted(f for f, (b, _) in GT.items() if len(b) >= 5), 4, replace=False)
 v = [view(e, f) for f in pick for e in show]
 U.show_grid([x[0] for x in v], [x[1] for x in v], cols=len(show), width=8 * len(show))'''
+
+
+FS5 = ["E0", "E1", "R_fs5", "E1_fs5", "E1_fs5_night", "R_fs5_night", "E1_ft5"]
+FS1 = ["E0", "E1", "R_fs1", "E1_ft1", "R_fs1_night"]
+DAY = ["E0", "E1", "R_fs5", "R_day", "R_day_night", "R_day_night_bal"]   # kịch bản "chưa có ảnh đêm thật"
+
+
+def models(exp: str) -> list[str]:
+    return DAY if "day" in exp else FS1 if "fs1" in exp or "ft1" in exp else FS5
 
 
 def main():
@@ -123,9 +134,13 @@ def main():
            "- **E1_fs5:** E1 train thêm trên đúng 3.493 ảnh thật đó + 5.000 ảnh SHIFT đủ điều kiện.\n"
            "- **E1_fs5_night:** như E1_fs5 nhưng 5.000 ảnh SHIFT đều là ban đêm.\n"
            "- **R_fs5_night:** cùng ảnh train với E1_fs5_night nhưng bắt đầu từ E0, không qua E1. So với R_fs5 chỉ khác phần ảnh mô phỏng.\n"
+           "- **E1_ft5:** E1 fine-tune CHỈ bằng 3.493 ảnh thật (học sim trước, sau đó chỉ học ảnh thật).\n"
+           "- **R_fs1 / E1_ft1 / R_fs1_night:** như R_fs5 / E1_ft5 / R_fs5_night nhưng chỉ có 699 ảnh thật (1% BDD train).\n"
+           "- **R_day / R_day_night:** kịch bản chưa có ảnh đêm thật: chỉ 1.878 ảnh thật BAN NGÀY (lấy từ 3.493 ảnh của R_fs5); R_day_night thêm 2.000 ảnh SHIFT ban đêm. Chấm chính ở cột ban đêm.\n"
+           "- **R_day_night_bal:** như R_day_night nhưng 2.000 ảnh SHIFT đêm được chọn nhiều ô tô, ít người đi bộ/xe máy, cho tỉ lệ loại vật gần BDD hơn.\n"
            "- **mAP:** điểm phát hiện vật thể, thang 0–100, càng cao càng tốt.\n"
            "- **chênh:** điểm ảnh mô phỏng trừ điểm ảnh thật."),
-        co(SETUP.replace("@EXP@", exp)),
+        co(SETUP.replace("@EXP@", exp).replace("@MODELS@", repr(models(exp)))),
         md("## 1. Cấu hình"), co(CONFIG),
         md("## 2. Các lần chạy (lệnh và thời điểm, lấy từ log)"), co(LOGS),
         md("## 3. Quá trình học qua từng epoch"), co(CURVE),

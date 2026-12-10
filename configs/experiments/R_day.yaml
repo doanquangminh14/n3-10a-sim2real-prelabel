@@ -1,0 +1,10 @@
+name: R_day
+desc: "Chưa có ảnh đêm thật: YOLO26s + 1.878 ảnh BDD train ban ngày (lọc từ 3.493 ảnh của R_fs5), 15 epoch"
+model: yolo26s.pt
+data: configs/r_day.yaml
+augment: default
+eval_weights: last       # như các thí nghiệm few-shot khác: lấy epoch cuối
+train:                   # giữ y hệt R_fs5 để so sánh công bằng
+  epochs: 15
+  batch: 8
+  save_period: 5

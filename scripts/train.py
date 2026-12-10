@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--batch", type=int)
     ap.add_argument("--fraction", type=float, help="chỉ dùng một phần tập train (thử nhanh)")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--workers", type=int, help="số luồng đọc ảnh; giảm khi Windows báo thiếu bộ nhớ (không đổi cách học)")
     ap.add_argument("--no-eval", action="store_true")
     ap.add_argument("--eval-max-images", type=int, default=0)
     ap.add_argument("--resume", action="store_true",
@@ -72,6 +73,9 @@ def main():
                 raise SystemExit(f"Đã train {ckpt['epoch'] + 1} epoch, --epochs phải lớn hơn số đó.")
             ckpt["train_args"]["epochs"] = args.epochs
             torch.save(ckpt, last)
+        if args.workers is not None and args.workers != ckpt["train_args"].get("workers"):
+            ckpt["train_args"]["workers"] = args.workers
+            torch.save(ckpt, last)
         if cfg.get("augment") == "strong":
             print("CẢNH BÁO: train tiếp không nạp lại augmentation Albumentations (không lưu được trong checkpoint).")
         print(f"[{args.exp}] train tiếp từ {last}: đã xong {ckpt['epoch'] + 1} epoch, "
@@ -87,7 +91,7 @@ def main():
             if not Path(model_path).exists():
                 raise SystemExit(f"{args.exp} khởi tạo từ {model_path} nhưng chưa có: chạy thí nghiệm đó trước.")
         params = dict(cfg["train"])
-        for k in ("epochs", "batch", "fraction", "device"):
+        for k in ("epochs", "batch", "fraction", "device", "workers"):
             if getattr(args, k) is not None:
                 params[k] = getattr(args, k)
         if cfg.get("augment") == "strong":
