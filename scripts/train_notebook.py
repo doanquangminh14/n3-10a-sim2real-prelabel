@@ -104,7 +104,7 @@ VIEW = '''def view(e, f):
     im = U.draw_boxes(im, [(c, *b) for b, c, m in zip(pb, pc, ok) if m], color=U.STATUS["good"], width=3)
     im = U.draw_boxes(im, [(c, *b) for b, c, m in zip(pb, pc, ok) if not m], color=U.STATUS["critical"], dashed=True, width=3)
     return im, f"{e} · đúng {ok.sum()} · thừa/sai {(~ok).sum()} · sót {(~found).sum()} / {len(gb)}"
-real_only = "R_day" if "day" in EXP else "R_fs1" if "fs1" in EXP or "ft1" in EXP else "R_fs5"
+real_only = "R_fs5_e40" if EXP == "E1_ft5_e40" else "R_day" if "day" in EXP else "R_fs1" if "fs1" in EXP or "ft1" in EXP else "R_fs5"
 ref = real_only if real_only in PRE and EXP not in ("E0", "E1", real_only) else "E1"   # model có sim đặt cạnh model chỉ ảnh thật
 show = [e for e in dict.fromkeys(("E0", ref, EXP)) if e in PRE]
 pick = np.random.default_rng(0).choice(sorted(f for f, (b, _) in GT.items() if len(b) >= 5), 4, replace=False)
@@ -114,11 +114,12 @@ U.show_grid([x[0] for x in v], [x[1] for x in v], cols=len(show), width=8 * len(
 
 FS5 = ["E0", "E1", "R_fs5", "E1_fs5", "E1_fs5_night", "R_fs5_night", "E1_ft5"]
 FS1 = ["E0", "E1", "R_fs1", "E1_ft1", "R_fs1_night"]
-DAY = ["E0", "E1", "R_fs5", "R_day", "R_day_night", "R_day_night_bal"]   # kịch bản "chưa có ảnh đêm thật"
+DAY = ["E0", "E1", "R_fs5", "R_day", "R_day_night", "R_day_night_bal", "R_day_night_real", "R_day_night_cut"]   # kịch bản "chưa có ảnh đêm thật"
+E40 = ["E0", "E1", "R_fs5", "E1_ft5", "R_fs5_e40", "E1_ft5_e40"]   # 40 epoch, train trên Kaggle
 
 
 def models(exp: str) -> list[str]:
-    return DAY if "day" in exp else FS1 if "fs1" in exp or "ft1" in exp else FS5
+    return E40 if "e40" in exp else DAY if "day" in exp else FS1 if "fs1" in exp or "ft1" in exp else FS5
 
 
 def main():
@@ -138,6 +139,9 @@ def main():
            "- **R_fs1 / E1_ft1 / R_fs1_night:** như R_fs5 / E1_ft5 / R_fs5_night nhưng chỉ có 699 ảnh thật (1% BDD train).\n"
            "- **R_day / R_day_night:** kịch bản chưa có ảnh đêm thật: chỉ 1.878 ảnh thật BAN NGÀY (lấy từ 3.493 ảnh của R_fs5); R_day_night thêm 2.000 ảnh SHIFT ban đêm. Chấm chính ở cột ban đêm.\n"
            "- **R_day_night_bal:** như R_day_night nhưng 2.000 ảnh SHIFT đêm được chọn nhiều ô tô, ít người đi bộ/xe máy, cho tỉ lệ loại vật gần BDD hơn.\n"
+           "- **R_day_night_real:** như R_day_night (cùng 2.000 ảnh SHIFT đêm) nhưng ảnh sim đã được làm giống ảnh camera thật: lóa đèn, màu nhạt, mờ, nhiễu, nén JPEG (scripts/make_sim_realistic.py).\n"
+           "- **R_day_night_cut:** như R_day_night (cùng 2.000 ảnh SHIFT đêm) nhưng ảnh sim đã được đổi sang kiểu ảnh BDD đêm bằng model CUT (học không cần cặp ảnh, scripts/cut_prepare.py).\n"
+           "- **R_fs5_e40 / E1_ft5_e40:** như R_fs5 / E1_ft5 nhưng 40 epoch thay vì 15, train trên Kaggle (Tesla T4), tắt dừng sớm.\n"
            "- **mAP:** điểm phát hiện vật thể, thang 0–100, càng cao càng tốt.\n"
            "- **chênh:** điểm ảnh mô phỏng trừ điểm ảnh thật."),
         co(SETUP.replace("@EXP@", exp).replace("@MODELS@", repr(models(exp)))),

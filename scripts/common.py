@@ -45,6 +45,10 @@ class _Tee:
     def isatty(self):
         return False
 
+    def __getattr__(self, name):
+        # Thư viện khác (vd. ray trên Kaggle) đọc sys.stdout.encoding, .fileno()...: lấy từ luồng gốc (màn hình)
+        return getattr(self.streams[0], name)
+
 
 def start_log(script: str) -> Path:
     """Ghi lại MỌI lần chạy script làm bằng chứng: lệnh, thời gian, commit git, toàn bộ output.

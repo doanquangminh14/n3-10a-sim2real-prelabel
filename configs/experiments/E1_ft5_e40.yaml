@@ -1,0 +1,11 @@
+name: E1_ft5_e40
+desc: "Như E1_ft5 nhưng 40 epoch: học sim (E1) trước rồi chỉ học 3.493 ảnh BDD train (chạy trên Kaggle)"
+model: runs/E1_shift/weights/best.pt
+data: configs/r_fs5.yaml
+augment: default
+eval_weights: last       # lấy epoch cuối, không chọn epoch theo điểm
+train:                   # giống E1_ft5, chỉ đổi số epoch; so với R_fs5_e40
+  epochs: 40
+  batch: 8
+  save_period: 10
+  patience: 0            # tắt dừng sớm: val theo dõi là ảnh sim nên dừng sai ở epoch 21

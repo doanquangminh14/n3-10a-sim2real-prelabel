@@ -50,9 +50,28 @@ Trên máy nhà đã kiểm tra được: notebook tìm đúng dữ liệu và c
 
 **Chạy nhiều thí nghiệm cùng lúc:** Kaggle cho chạy nhiều phiên song song (thường 2 phiên GPU). Mỗi phiên là một lần Save Version với `EXP` khác nhau.
 
+## Thí nghiệm "học sim trước, rồi học ảnh thật lâu hơn" (40 epoch)
+
+Câu hỏi: nếu học ảnh thật lâu hơn (40 thay vì 15 epoch), model học sim trước (E1_ft5) có đuổi kịp hoặc vượt model chỉ học ảnh thật (R_fs5) không? Hai model phải cùng 40 epoch mới so công bằng.
+
+| `EXP` | Bắt đầu từ | Học gì | Thời gian ước tính trên T4 |
+|---|---|---|---|
+| `R_fs5_e40` | YOLO26s gốc | 3.493 ảnh thật BDD | khoảng 3–4 giờ |
+| `E1_ft5_e40` | E1 (đã học 20.000 ảnh sim) | đúng 3.493 ảnh thật đó | khoảng 3–4 giờ |
+
+Cách chạy:
+
+1. Gói code mới (`sim2real-code.zip`, đã có 2 file cấu hình này): vào dataset `sim2real-code` → **New Version**, tải file mới từ `D:\kaggle_upload\` lên. Nếu chưa từng tạo dataset này thì tạo mới như bước 2 ở trên.
+2. Làm bước chạy thử 10 phút (bước 4) nếu chưa làm.
+3. Ở ô **"1. Chọn thí nghiệm"**: `EXP = "R_fs5_e40"`, `TEST_ARGS = ""`. Bấm **Save Version → Save & Run All (Commit) → Save**.
+4. Sửa thành `EXP = "E1_ft5_e40"`, rồi **Save Version** thêm một lần nữa. Hai lần chạy chạy song song, mỗi lần một phiên GPU. Nếu Kaggle báo hết phiên thì đợi lần đầu xong rồi mới chạy lần hai.
+5. Đóng trình duyệt được. Xong, mỗi version có file `ket_qua_R_fs5_e40.zip` và `ket_qua_E1_ft5_e40.zip` ở tab **Output**. Tải cả hai về rồi gửi cho Claude hoặc giải nén vào thư mục repo.
+
+Hai lần chạy dùng khoảng 7–8 giờ GPU trong 30 giờ mỗi tuần.
+
 ## Lưu ý để kết quả so được với máy nhà
 
-- **Không đổi** batch (8), kích thước ảnh (960), seed (0), số epoch (15). Notebook dùng đúng file cấu hình trong `configs/experiments/`.
+- **Không đổi** batch (8), kích thước ảnh (960), seed (0). Số epoch lấy theo file cấu hình (15, riêng các thí nghiệm `_e40` là 40). Notebook dùng đúng file cấu hình trong `configs/experiments/`.
 - Kaggle dùng card khác (T4/P100) nên kết quả có thể lệch nhẹ so với train trên máy. Tên card được ghi trong `KAGGLE.txt` bên trong file zip. Khi báo cáo, ghi rõ model nào train trên Kaggle.
 - Không train cùng một thí nghiệm ở cả hai nơi: tên thư mục kết quả giống nhau sẽ đè lên nhau khi giải nén.
 - Ô `TEST_ARGS` chỉ dùng khi chạy thử nhanh. Khi train thật phải để trống.

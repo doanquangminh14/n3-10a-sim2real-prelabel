@@ -1,0 +1,13 @@
+# Sinh tự động bởi scripts/make_splits.py. Trên Kaggle/Colab chỉ cần sửa `path`.
+path: D:/data/yolo
+train:
+- shift_night_cut.txt
+- bdd_fewshot_5pct_day.txt
+val: shift_val_fifth.txt
+names:
+  0: car
+  1: truck
+  2: bus
+  3: pedestrian
+  4: motorcycle
+  5: bicycle

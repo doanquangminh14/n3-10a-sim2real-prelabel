@@ -1,0 +1,10 @@
+name: R_day_night_cut
+desc: "Chưa có ảnh đêm thật + sim đêm đổi kiểu bằng CUT: YOLO26s + 1.878 ảnh BDD ban ngày + 2.000 ảnh SHIFT ban đêm (cùng ảnh R_day_night, đã đổi sang kiểu ảnh BDD đêm bằng CUT), 15 epoch"
+model: yolo26s.pt
+data: configs/r_day_night_cut.yaml
+augment: default
+eval_weights: last       # như các thí nghiệm few-shot khác: lấy epoch cuối
+train:                   # giữ y hệt R_day_night, chỉ khác ảnh sim đã đổi bằng CUT
+  epochs: 15
+  batch: 8
+  save_period: 5

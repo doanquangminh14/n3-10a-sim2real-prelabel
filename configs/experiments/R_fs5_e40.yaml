@@ -1,0 +1,11 @@
+name: R_fs5_e40
+desc: "Như R_fs5 nhưng 40 epoch: YOLO26s + 3.493 ảnh BDD train, không có ảnh mô phỏng (chạy trên Kaggle)"
+model: yolo26s.pt
+data: configs/r_fs5.yaml
+augment: default
+eval_weights: last       # lấy epoch cuối, không chọn epoch theo điểm
+train:                   # giống R_fs5, chỉ đổi số epoch
+  epochs: 40
+  batch: 8
+  save_period: 10
+  patience: 0            # tắt dừng sớm: val theo dõi là ảnh sim nên dừng sai ở epoch 21

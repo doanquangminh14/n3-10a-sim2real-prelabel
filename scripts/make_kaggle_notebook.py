@@ -23,7 +23,11 @@ Giữ nguyên cài đặt train như trên máy (batch 8, ảnh 960, seed 0, 15 
 SETTINGS = '''EXP = "R_fs1"        # tên thí nghiệm, đúng tên file trong configs/experiments/
 TEST_ARGS = ""       # để trống. Chỉ dùng khi chạy thử, ví dụ: "--epochs 1 --fraction 0.01 --no-eval"'''
 
-INSTALL = '''!pip install -q "ultralytics==8.4.224"'''
+INSTALL = '''!pip install -q "ultralytics==8.4.224"
+# Kaggle cài sẵn ray, wandb, mlflow...: tắt các tích hợp này để train không bị lỗi hay đòi đăng nhập
+from ultralytics import settings
+settings.update({k: False for k in ("raytune", "wandb", "mlflow", "comet", "clearml", "dvc", "neptune", "tensorboard", "hub") if k in settings})
+print({k: settings[k] for k in ("raytune", "wandb", "mlflow") if k in settings})'''
 
 SETUP = '''import os, re, shutil, subprocess, sys, yaml
 from pathlib import Path
@@ -62,7 +66,7 @@ print("mã thoát:", r.returncode)'''
 PACK = '''# Gom kết quả vào 1 file zip: model, điểm, log, dòng mới trong results.csv
 out = WORK / f"ket_qua_{EXP}"
 shutil.rmtree(out, ignore_errors=True)
-for rel in [f"runs/{cfg['name']}", f"runs/eval/{EXP}", "experiments/logs", "experiments/results.csv"]:
+for rel in [f"runs/{cfg['name']}", f"runs/eval/{EXP}", f"runs/eval/{EXP}_quick", "experiments/logs", "experiments/results.csv"]:
     src = REPO / rel
     if src.is_dir():
         shutil.copytree(src, out / rel)
@@ -78,9 +82,11 @@ print(zip_path, round(Path(zip_path).stat().st_size / 1e6), "MB")
 
 SCORE = '''import json, zipfile
 with zipfile.ZipFile(zip_path) as z:
-    name = f"runs/eval/{EXP}/report.json"
-    if name in z.namelist():
-        r = json.loads(z.read(name))
+    names = [n for n in (f"runs/eval/{EXP}/report.json", f"runs/eval/{EXP}_quick/report.json") if n in z.namelist()]
+    if names:
+        r = json.loads(z.read(names[0]))
+        if "_quick" in names[0]:
+            print("(chạy thử: chỉ chấm trên vài trăm ảnh, điểm thấp là bình thường)")
         c = r["real_by_condition"]
         print(f"{EXP}: ảnh thật {100 * r['real']['map50']:.1f} | ban đêm {100 * c['timeofday_night']['map50']:.1f} | "
               f"ban ngày {100 * c['timeofday_daytime']['map50']:.1f} | ảnh mô phỏng {100 * r['sim']['map50']:.1f}  (mAP@0.5)")

@@ -81,6 +81,8 @@ Mọi danh sách ảnh nằm trong `configs/splits/*.txt`, mỗi dòng một ả
 | `shift_train_night` | 5.000 | Mọi ảnh ban đêm trong `shift_train` (100 đoạn) | Train các model `_night` | `26caa7c010d9` |
 | `shift_train_night_2k` | 2.000 | Rải đều trong `shift_train_night` | Train R_day_night | `2d2f4b35d108` |
 | `shift_train_night_2k_bal` | 2.000 | Ảnh nhiều ô tô, ít người đi bộ/xe máy trong `shift_train_night` (xem dưới) | Train R_day_night_bal | `8e39d238451c` |
+| `shift_night_real` | 2.000 | Đúng 2.000 ảnh của `shift_train_night_2k`, làm giống ảnh thật bằng tay (xem dưới) | Train R_day_night_real | `d9146022653a` |
+| `shift_night_cut` | 2.000 | Đúng 2.000 ảnh của `shift_train_night_2k`, đổi kiểu bằng CUT (xem dưới) | Train R_day_night_cut | `fac334cc57c2` |
 | `shift_val_fifth` | 1.000 | 1/5 của `shift_val` | Chỉ để theo dõi khi train | `b1dd703252ed` |
 | `vkitti2_train` | 18.560 | Virtual KITTI 2, trừ Scene06 | Chưa dùng | `cbc296f60344` |
 | `vkitti2_val` | 2.700 | Virtual KITTI 2, Scene06 | Chấm điểm ảnh mô phỏng | `e8fe5dca7657` |
@@ -94,6 +96,10 @@ Mọi danh sách ảnh nằm trong `configs/splits/*.txt`, mỗi dòng một ả
 - **Chấm điểm ảnh thật** = `bdd_val` = 10.000 ảnh. Tập này còn được tách theo thời điểm và thời tiết, ví dụ `bdd_val_timeofday_night` có 3.929 ảnh.
 - **Không có ảnh trùng** giữa các tập train và các tập chấm điểm, `bdd_timing`. Đã kiểm tra bằng code.
 - **`shift_train_night_2k_bal`** chọn như sau: mỗi ảnh đêm được chấm điểm = số ô tô − số người đi bộ − số xe tải − 3 × (số xe máy + số xe đạp); bỏ ảnh không có ô tô; lấy 2.000 ảnh điểm cao nhất (hàm `pick_car_heavy` trong `scripts/make_splits.py`). Mục đích là tỉ lệ loại vật gần BDD hơn: ô tô 67% thay vì 38%, người đi bộ 19% thay vì 45%.
+- **`shift_night_real`** và **`shift_night_cut`** là ảnh mới sinh ra từ `shift_train_night_2k`, nhãn chép nguyên (toạ độ tương đối nên đổi cỡ ảnh không lệch box), số box giống hệt `shift_train_night_2k`. Hai bộ này phải tạo trên máy trước khi chạy `make_splits.py`:
+  - `python scripts/make_sim_realistic.py` → `D:/data/yolo/shift_night_real` (lóa, ám màu, giảm phân giải, mờ, nhiễu, tối góc, JPEG; seed 0).
+  - `python scripts/cut_prepare.py` (A = 2.000 ảnh SHIFT đêm, B = 2.000 ảnh BDD train ban đêm lấy từ `bdd_pseudo_pool`, không dùng nhãn), train CUT bằng code gốc `taesungp/contrastive-unpaired-translation` (25 epoch, cắt 256, ảnh co về rộng 960), rồi `python scripts/cut_apply.py` → `D:/data/yolo/shift_night_cut` (ảnh 960×600).
+  - Gói Kaggle `sim2real-yolo-full` hiện **chưa có** hai bộ này.
 - Chia với **seed 0**. Chạy lại `python scripts/make_splits.py --shift-from-val` luôn ra đúng các danh sách trên (cờ `--shift-from-val` là bắt buộc).
 
 ### Cách kiểm tra danh sách có giống không
@@ -104,7 +110,8 @@ Mã kiểm tra là 12 ký tự đầu của MD5, tính trên danh sách **đã s
 import hashlib, pathlib
 for n in ["shift_train", "shift_val", "shift_train_quarter", "shift_train_night", "shift_val_fifth",
           "vkitti2_train", "vkitti2_val", "bdd_val", "bdd_fewshot_5pct", "bdd_fewshot_1pct", "bdd_timing",
-          "shift_train_night_2k", "shift_train_night_2k_bal", "bdd_fewshot_5pct_day"]:
+          "shift_train_night_2k", "shift_train_night_2k_bal", "bdd_fewshot_5pct_day",
+          "shift_night_real", "shift_night_cut"]:
     lines = sorted(l for l in pathlib.Path(f"configs/splits/{n}.txt").read_text().splitlines() if l.strip())
     print(n, len(lines), hashlib.md5(("\n".join(lines) + "\n").encode()).hexdigest()[:12])
 ```

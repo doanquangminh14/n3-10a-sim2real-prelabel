@@ -116,6 +116,12 @@ def main():
         # Chọn 2.000 khung đêm có nhiều ô tô, ít người đi bộ/xe tải/xe máy/xe đạp -> tỉ lệ gần BDD hơn.
         lists["shift_train_night_2k_bal"] = pick_car_heavy(n8, 2000)
 
+    # Ảnh sim đêm đã làm giống ảnh thật (scripts/make_sim_realistic.py), cùng 2.000 ảnh với shift_train_night_2k
+    if exists("shift_night_real"):
+        lists["shift_night_real"] = paths("shift_night_real", sorted(read_meta("shift_night_real"), key=lambda r: r["stem"]))
+    if exists("shift_night_cut"):
+        lists["shift_night_cut"] = paths("shift_night_cut", sorted(read_meta("shift_night_cut"), key=lambda r: r["stem"]))
+
     # ---- BDD100K val ----
     if exists("bdd100k_val"):
         rows = sorted(read_meta("bdd100k_val"), key=lambda r: r["stem"])
@@ -203,6 +209,8 @@ def write_data_yamls() -> None:
     dump("r_day.yaml", ["bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="bdd_fewshot_5pct_day")  # R_day: chỉ ảnh thật ban ngày
     dump("r_day_night.yaml", ["shift_train_night_2k", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_train_night_2k")  # R_day_night
     dump("r_day_night_bal.yaml", ["shift_train_night_2k_bal", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_train_night_2k_bal")  # R_day_night_bal
+    dump("r_day_night_real.yaml", ["shift_night_real", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_night_real")  # R_day_night_real
+    dump("r_day_night_cut.yaml", ["shift_night_cut", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_night_cut")  # R_day_night_cut
     dump("bdd_oracle.yaml", ["bdd_oracle"], ["bdd_val"], require="bdd_oracle")          # E8
     dump("bdd_val.yaml", [], ["bdd_val"])                                               # real-val
     dump("bdd_test.yaml", [], ["bdd_test"])
