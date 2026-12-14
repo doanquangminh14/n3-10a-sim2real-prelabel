@@ -1,0 +1,19 @@
+<section id="cach-do" class="alt">
+<p class="eyebrow">Cách đọc các con số</p>
+<h2>Mỗi con số trả lời một câu hỏi</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; flex:1">
+<div class="card rise" style="--i:1"><p class="label">IoU ≥ 0,5</p><h3>Thế nào là một box “đúng”?</h3><p class="body muted">Box model vẽ chồng lên box chuẩn từ 50% trở lên (giao chia hợp) và đúng lớp.</p></div>
+<div class="card rise" style="--i:2"><p class="label">mAP@0.5 · thang 0–100</p><h3>Model nhận vật tốt đến đâu?</h3><p class="body muted">Trung bình độ chính xác của các lớp. Càng cao càng tốt. mAP@0.5:0.95 khắt khe hơn: box phải khít hơn.</p></div>
+<div class="card rise" style="--i:3"><p class="label">Chênh mAP = sim − real</p><h3>Sang ảnh thật thì mất bao nhiêu?</h3><p class="body muted">Dương: model kém đi trên ảnh thật. Càng gần 0 càng tốt. Âm: model hợp ảnh thật hơn ảnh mô phỏng.</p></div>
+<div class="card rise" style="--i:4"><p class="label">Recall / precision tại conf 0,25</p><h3>Người gán nhãn còn phải làm gì?</h3><p class="body muted">Recall: % vật thật được vẽ sẵn, phần còn lại phải vẽ tay. Precision: % box vẽ sẵn là đúng, phần sai phải xóa.</p></div>
+</div>
+<aside>Trước khi vào kết quả, mình giải thích nhanh bốn con số sẽ xuất hiện nhiều lần, để mọi người dễ theo dõi.
+
+Thứ nhất, IoU. Đây là cách quyết định một khung model vẽ có đúng hay không: khung đó phải chồng lên khung chuẩn từ năm mươi phần trăm trở lên và đúng lớp.
+
+Thứ hai, mAP. Đây là điểm tổng hợp độ chính xác của model trên các lớp, thang từ không đến một trăm, càng cao càng tốt. mAP@0.5 dùng ngưỡng IoU bằng 0,5, còn mAP@0.5:0.95 khắt khe hơn vì yêu cầu khung phải khít hơn nhiều.
+
+Thứ ba, chênh mAP, bằng điểm trên ảnh mô phỏng trừ điểm trên ảnh thật. Nếu dương, model kém đi khi sang ảnh thật. Càng gần không thì càng tốt. Nếu âm nghĩa là model hợp với ảnh thật hơn ảnh mô phỏng.
+
+Thứ tư, recall và precision tại ngưỡng tin cậy 0,25, tức ngưỡng sẽ dùng khi pre-label. Recall là trong số vật thật có trong ảnh, model vẽ sẵn được bao nhiêu phần trăm, phần còn lại người gán nhãn phải vẽ tay. Precision là trong số khung model vẽ, bao nhiêu phần trăm đúng, phần sai người gán nhãn phải xóa. Với pre-label, recall quan trọng hơn precision, vì xóa một khung sai nhanh hơn nhiều so với vẽ thêm một khung bị sót.</aside>
+</section>

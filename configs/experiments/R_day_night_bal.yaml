@@ -1,0 +1,10 @@
+name: R_day_night_bal
+desc: "Chưa có ảnh đêm thật + sim đêm đã cân loại vật: YOLO26s + 1.878 ảnh BDD ban ngày + 2.000 ảnh SHIFT ban đêm nhiều ô tô, 15 epoch"
+model: yolo26s.pt
+data: configs/r_day_night_bal.yaml
+augment: default
+eval_weights: last       # như các thí nghiệm few-shot khác: lấy epoch cuối
+train:                   # giữ y hệt R_day_night, chỉ đổi cách chọn 2.000 ảnh sim
+  epochs: 15
+  batch: 8
+  save_period: 5

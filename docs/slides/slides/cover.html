@@ -1,0 +1,20 @@
+<section id="cover" class="dark" style="justify-content:space-between">
+<div class="col">
+<p class="eyebrow">Đề tài N3-10A · Sim2Real · Báo cáo kết quả</p>
+<h1 style="max-width:1500px">Pre-label ảnh thật bằng model học từ ảnh mô phỏng</h1>
+<p class="lead muted" style="margin-top:24px">Ý tưởng, quy trình và kết quả đã đo được đến 07/12/2026</p>
+</div>
+<div class="row">
+<div class="card rise" style="--i:1"><p class="label">Mô phỏng chính</p><p class="num sim">SHIFT</p></div>
+<div class="card rise" style="--i:2"><p class="label">Mô phỏng phụ</p><p class="num sim">Virtual KITTI 2</p></div>
+<div class="card rise" style="--i:3"><p class="label">Ảnh thật</p><p class="num real">BDD100K</p></div>
+<div class="card rise" style="--i:4"><p class="label">Model</p><p class="num">YOLO26s</p></div>
+</div>
+<aside>Xin chào mọi người. Hôm nay mình báo cáo tiến độ đề tài N3-10A, tên là Sim2Real Pre-label.
+
+Câu hỏi của đề tài là: nếu chỉ dùng ảnh mô phỏng, loại ảnh có nhãn sẵn và không tốn công gán, để dạy một model nhận diện xe và người, thì model đó dùng được đến đâu trên ảnh đường phố thật? Và nếu dùng nó vẽ khung sẵn lên ảnh thật thì người gán nhãn có làm nhanh hơn không?
+
+Để trả lời, mình dùng hai bộ ảnh mô phỏng là SHIFT và Virtual KITTI 2, một bộ ảnh thật là BDD100K, và model YOLO26 cỡ s của Ultralytics.
+
+Phần trình bày đi theo thứ tự: ý tưởng và hai chỉ số cần đo, quy trình và dữ liệu đã chuẩn bị, một phát hiện về nhãn của SHIFT, kết quả đo mốc đối chứng E0, và cuối cùng là kết quả thí nghiệm đầu tiên có train, gọi là E1.</aside>
+</section>

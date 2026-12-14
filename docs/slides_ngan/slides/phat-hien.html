@@ -1,0 +1,33 @@
+<section id="phat-hien">
+<p class="eyebrow">Nhận xét</p>
+<h2>Đã đo được khoảng cách, E1 chưa dùng được</h2>
+<div class="row" style="flex:1">
+<div class="card rise" style="--i:1; flex:1.25">
+<p class="pill done">Đã đạt được</p>
+<ul style="font-size:32px; line-height:1.45">
+<li><b>Dữ liệu:</b> 126.123 ảnh, 6 lớp chung, 0 ảnh trùng giữa train và val</li>
+<li><b>Quy trình:</b> chạy trọn từ chuyển dữ liệu, train đến đánh giá</li>
+<li><b>Lỗi nhãn bus:</b> đã tìm ra và sửa, E0 trên mô phỏng 33,8 → 40,1</li>
+<li><b>Khoảng cách Sim2Real:</b> 56,0 điểm (73,5 → 17,6)</li>
+</ul>
+</div>
+<div class="card rise" style="--i:2">
+<p class="pill">Chưa đạt</p>
+<ul style="font-size:32px; line-height:1.45">
+<li>Trên ảnh thật, E1 thấp hơn model gốc: 17,6 so với 45,8</li>
+<li>E1 tìm thấy 33,0% số vật, model gốc 52,6%</li>
+<li>Chưa đo thời gian gán nhãn tiết kiệm được</li>
+</ul>
+</div>
+</div>
+<p class="body" style="margin-top:32px"><b>Kết luận:</b> chỉ học ảnh mô phỏng là chưa đủ để pre-label ảnh thật.</p>
+<aside>Cuối cùng, em xin nhận xét về những gì đã đạt được.
+
+Về mặt đạt được: thứ nhất, em đã có bộ dữ liệu hơn 126 nghìn ảnh, thống nhất 6 lớp và chia tập rõ ràng. Thứ hai, em đã có quy trình chạy trọn từ chuyển dữ liệu, train đến đánh giá, kết quả được lưu lại để kiểm tra. Thứ ba, em đã tìm ra và sửa được lỗi nhãn bus. Thứ tư, em đã đo được khoảng cách Sim2Real là 56 điểm.
+
+Về mặt chưa đạt: E1 chưa dùng để gán nhãn trước được, vì mới tìm thấy khoảng 33% số vật trong ảnh thật, còn model gốc tìm được khoảng 53%. Ngoài ra em chưa đo được thời gian tiết kiệm cho người gán nhãn.
+
+Kết luận của em là chỉ học ảnh mô phỏng thì chưa đủ để dùng trên ảnh thật. Em đã có dữ liệu, quy trình và mốc so sánh để cải tiến tiếp.
+
+Phần trình bày của em đến đây là hết. Em cảm ơn mọi người đã lắng nghe.</aside>
+</section>

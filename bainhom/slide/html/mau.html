@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-label dữ liệu thật bằng model học từ dữ liệu mô phỏng</title>
+<style>
+:root{--bien:#0b4ea2;--bien-dam:#083a7a;--nhua:#262d35;--nhua-nhat:#5b6774;--vach:#ffc629;--nen:#eef3f8;--trang:#fff;--dung:#25d366;--sot:#ff4438;--thua:#ffc629}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#151a1f;overflow:hidden;font-family:Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;color:var(--nhua)}
+#san{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--nen)}
+.trang{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .25s}
+.trang.hien{visibility:visible;opacity:1}
+h1,h2{font-weight:600;letter-spacing:-.01em;line-height:1.14;text-wrap:balance}
+h2{font-size:44px}
+.le{padding:56px 72px}
+.phu{font-size:21px;line-height:1.45;color:var(--nhua-nhat)}
+.anh{position:absolute;background-size:cover;background-position:center}
+.k{position:absolute;border:3px solid var(--dung)}
+.k.sot{border-color:var(--sot)}.k.thua{border-color:var(--thua)}.k.them{border-color:var(--vach)}
+/* bìa */
+#bia .trai{inset:0;clip-path:polygon(0 0,54% 0,44% 100%,0 100%)}
+#bia .phai{inset:0;clip-path:polygon(54% 0,100% 0,100% 100%,44% 100%)}
+#bia svg{position:absolute;inset:0}
+#bia .bang{position:absolute;left:56px;bottom:52px;width:800px;background:var(--bien);color:#fff;border-radius:18px;padding:34px 40px 30px;box-shadow:inset 0 0 0 5px var(--bien),inset 0 0 0 8px #fff}
+#bia h1{font-size:47px}
+#bia .bang p{font-size:22px;margin-top:16px}
+.nhan{position:absolute;font-size:22px;background:var(--nhua);color:#fff;padding:7px 14px;border-radius:6px}
+#bia.hien .k{animation:ve .45s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--i)*70ms + .2s)}
+@keyframes ve{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(-4px)}}
+/* quy trình */
+#quytrinh .dai{position:absolute;left:0;right:0;top:184px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--trang)}
+#quytrinh .dai>div{position:relative;height:239px;background-size:cover}
+#quytrinh ol{position:absolute;left:0;right:0;top:446px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;list-style:none;padding:0}
+#quytrinh li{padding:0 28px 0 72px;position:relative}
+#quytrinh li+li{padding-left:64px}
+#quytrinh li b{position:absolute;left:24px;top:-2px;font-size:38px;color:var(--bien);font-weight:600}
+#quytrinh li:first-child b{left:34px}
+#quytrinh li strong{display:block;font-size:27px;font-weight:600;margin-bottom:6px}
+#quytrinh .ket{position:absolute;left:0;right:0;bottom:0;height:104px;background:var(--bien);color:#fff;padding:0 72px;display:flex;align-items:center;font-size:27px}
+/* chênh */
+#chenh svg{position:absolute;left:72px;top:176px}
+#chenh text,#thoitiet text{font-family:inherit}
+/* demo */
+#demo{background:var(--nhua);color:#fff}
+#demo .lop{position:absolute;inset:0}
+#demo .lop .anh{inset:0}
+#demo .m1{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#demo .v5{clip-path:inset(0 0 0 var(--x))}
+#demo .k span{position:absolute;left:-3px;bottom:100%;white-space:nowrap;font-size:17px;line-height:1;padding:4px 7px;color:#10151a;background:var(--dung)}
+#demo .k span.trong{bottom:0;left:0}
+#demo .k.sot span{background:var(--sot);color:#fff}#demo .k.thua span{background:var(--thua)}
+#demo .dau{position:absolute;left:0;right:0;top:0;padding:30px 48px 50px;background:linear-gradient(rgba(20,25,30,.86),rgba(20,25,30,0));pointer-events:none}
+#demo h2{font-size:38px}#demo .dau p{font-size:20px;margin-top:8px;text-shadow:0 1px 4px #000}
+#demo .tay{position:absolute;top:122px;bottom:104px;left:var(--x);width:44px;margin-left:-22px;cursor:ew-resize;border:0;background:none;touch-action:none;padding:0}
+#demo .tay::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(var(--vach) 0 34px,transparent 34px 52px)}
+#demo .tay i{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--vach);color:var(--nhua);font:600 21px/44px Segoe UI,sans-serif;text-align:center}
+#demo .chan{position:absolute;left:0;right:0;bottom:0;height:104px;background:var(--nhua);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 48px;gap:24px}
+#demo .chan p{font-size:20px;line-height:1.35;color:#c9d2db}#demo .chan p strong{display:block;font-size:25px;color:#fff;font-weight:600}
+#demo .chan p:last-child{text-align:right}
+#demo .chon{display:flex;gap:10px}
+#demo .chon button{width:100px;height:58px;border:3px solid transparent;border-radius:6px;background-size:cover;background-position:center;cursor:pointer;opacity:.6}
+#demo .chon button[aria-pressed=true]{border-color:var(--vach);opacity:1}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--vach);outline-offset:3px}
+/* công sửa */
+.cot{position:absolute;left:72px;top:196px;width:1136px}
+.cot div{display:grid;grid-template-columns:270px 1fr;align-items:center;height:84px;font-size:24px}
+.cot small{display:block;font-size:18px;color:var(--nhua-nhat);margin-top:2px}
+.cot .thanh{height:56px;background:#b9c6d4;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;font-size:23px;font-weight:600}
+.cot .v4 .thanh,.cot .m2 .thanh{background:var(--bien);color:#fff}
+.cot .hang{display:flex;align-items:center;gap:18px;height:auto}
+.cot .hang b{font-size:34px;font-weight:600;color:var(--bien);white-space:nowrap}
+.cot .hang .thanh{flex:none}
+.cot #t1,.cot #t2{height:72px;font-size:29px}.cot>div{height:98px!important}#cong .cot{top:184px}#cong .cot>div>span:first-child{font-size:27px}#cong .cot b{font-size:40px}
+.khungviec{position:absolute;left:72px;right:72px;top:426px;border-top:3px solid #c5d1dd;padding-top:24px}
+.khungviec h3{font-size:24px;font-weight:600}.khungviec dl{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:22px}
+.khungviec dt{font-size:44px;font-weight:600;color:var(--bien)}.khungviec dd{margin:4px 0 0;font-size:20px;line-height:1.4;color:var(--nhua-nhat)}
+/* kết */
+#ket,.xanh{background:var(--bien);color:#fff}
+#ket dl{position:absolute;left:72px;top:186px;display:grid;grid-template-columns:372px 760px;row-gap:34px;align-items:center}
+#ket dt{font-size:54px;font-weight:600;white-space:nowrap}#ket dd{font-size:26px;line-height:1.35;margin:0}
+#ket .tiep{position:absolute;left:72px;bottom:76px;font-size:26px;width:850px;line-height:1.4;border-left:8px solid var(--vach);padding-left:20px}
+#ket figure{position:absolute;right:72px;bottom:44px;width:176px;text-align:left;font-size:17px;line-height:1.35}
+#ket img{width:176px;display:block;border-radius:8px;margin-bottom:10px;border:8px solid #fff}
+#ket a{color:#fff}
+table{border-collapse:collapse;width:100%;font-size:24px;margin-top:44px}
+th{font-weight:400;font-size:19px;color:var(--nhua-nhat);text-align:right;padding:0 14px 12px}
+td{padding:19px 14px;text-align:right;border-top:2px solid #c9d5e1;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{padding-left:0}
+tr.chot td{font-weight:600;color:var(--bien)}
+.do{display:grid;grid-template-columns:250px 1fr;gap:17px 36px;margin-top:32px;font-size:21px;line-height:1.42}
+.do dt{font-weight:600}.do dd{margin:0}
+#so{position:absolute;right:26px;bottom:16px;font-size:16px;color:var(--nhua-nhat)}
+#so.sang{color:#dfe8f2}#so.an{display:none}
+dialog{border:0;border-radius:14px;padding:32px 36px;width:520px;margin:auto;font:20px/1.45 inherit;font-family:inherit;color:var(--nhua)}
+dialog::backdrop{background:rgba(15,20,25,.65)}
+dialog h3{font-size:27px;font-weight:600;margin-bottom:12px}dialog label{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+dialog input{width:120px;font:inherit;padding:8px 10px;border:2px solid #aebccb;border-radius:6px;text-align:right}
+dialog button{font:inherit;font-weight:600;background:var(--bien);color:#fff;border:0;border-radius:8px;padding:11px 20px;margin:14px 10px 0 0;cursor:pointer}
+kbd{display:inline-block;min-width:40px;text-align:center;background:var(--nen);border:1px solid #b5c2d0;border-radius:5px;padding:1px 8px;margin-right:10px;font:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{@page{size:1280px 720px;margin:0}html,body{overflow:visible;height:auto}#san{position:static;transform:none!important;height:auto;overflow:visible}.trang{position:relative;height:720px;visibility:visible;opacity:1;break-after:page;overflow:hidden}#so{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<main id="san">
+<section class="trang" id="bia" aria-label="Bìa"></section>
+
+<section class="trang" id="quytrinh"><div class="le"><h2>Học từ mô phỏng để đỡ gán nhãn tay</h2><p class="phu" style="margin-top:12px">Ảnh mô phỏng có sẵn nhãn. Ảnh thật thì phải có người vẽ khung từng chiếc xe.</p></div>
+<div class="dai"><div id="q1"></div><div id="q2"></div><div id="q3"></div></div>
+<ol><li><b>1</b><strong>Model học ảnh mô phỏng</strong><span class="phu">Virtual KITTI 2 và SHIFT</span></li><li><b>2</b><strong>Model vẽ nháp ảnh thật</strong><span class="phu">Ảnh từ BDD100K</span></li><li><b>3</b><strong>Người chỉ sửa chỗ sai</strong><span class="phu">Giữ 5 khung, xóa 1, vẽ thêm 4</span></li></ol>
+<p class="ket">Cần đo hai thứ: điểm chênh bao nhiêu khi sang ảnh thật, và sửa nháp đỡ bao nhiêu việc.</p></section>
+
+<section class="trang" id="chenh"><div class="le"><h2>Điểm trên ảnh thật tăng từ 16,8% lên 36,5%</h2><p class="phu" style="margin-top:12px">Điểm mAP@0.5, chưa dùng nhãn BDD100K nào. Nhưng mức chênh với ảnh mô phỏng vẫn còn 30,8 điểm.</p></div><svg width="1136" height="500" id="bieudo" role="img" aria-label="Điểm mAP của bốn bản trên ảnh mô phỏng và ảnh thật"></svg></section>
+
+<section class="trang" id="cong"><div class="le"><h2 id="congtit"></h2><p class="phu" style="margin-top:12px">Thời gian trung bình mỗi ảnh. Nhóm đo một lần, mỗi cách 20 ảnh BDD100K khác nhau.</p></div>
+<div class="cot"><div><span>Gán từ đầu</span><span class="hang"><span class="thanh" id="t1" style="width:760px"></span></span></div><div class="m2"><span>Sửa từ nháp</span><span class="hang"><span class="thanh" id="t2"></span><b id="t3"></b></span></div></div>
+<div class="khungviec"><h3>Đếm trên 7.598 ảnh, số khung phải vẽ thêm hoặc xóa cũng giảm</h3><dl><div><dt>26,2%</dt><dd>với nháp của v4,<br>chưa dùng nhãn BDD100K</dd></div><div><dt>45,8%</dt><dd>với nháp của Model 1,<br>chỉ học ảnh thật</dd></div><div><dt>46,5%</dt><dd>với nháp của Model 2 v2,<br>ảnh thật và mô phỏng</dd></div></dl></div></section>
+
+<section class="trang" id="demo" style="--x:50%"><div class="lop m1"></div><div class="lop v5"></div>
+<div class="dau"><h2>Đã có ảnh thật, thêm mô phỏng thì được gì?</h2><p>Khung đỏ là xe bị bỏ sót. Đây là kết quả chạy sẵn. Chấm trên 7.598 ảnh, Model 2 v2 hơn 3,6 điểm.</p></div>
+<button class="tay" aria-label="Kéo để so hai model"><i>⇆</i></button>
+<div class="chan"><p id="c1"></p><div class="chon"></div><p id="c2"></p></div></section>
+
+<section class="trang" id="ket"><div class="le"><h2>Mô phỏng có ích, nhưng chưa thay được ảnh thật</h2></div>
+<dl><dt>16,8 → 36,5%</dt><dd>Điểm trên ảnh thật khi chưa dùng nhãn BDD100K nào</dd><dt id="ketgio"></dt><dd>Thời gian sửa nháp so với gán từ đầu, đo 20 ảnh mỗi cách</dd><dt>+3,6 điểm</dt><dd>Khi đã có ảnh thật mà học thêm mô phỏng, đo trên 7.598 ảnh</dd></dl>
+<p class="tiep">Việc cần làm tiếp là ban đêm: Model 2 v2 mới đạt 48,1%, ban ngày không nắng là 65,2%.</p>
+<figure><img src="{{QR}}" alt="Mã QR mở web demo"><figcaption>Quét để mở web demo</figcaption></figure></section>
+
+<section class="trang" id="bang"><div class="le"><h2>Bốn bản học từ mô phỏng</h2><table><thead><tr><th>Bản</th><th>Thêm gì</th><th>Ảnh mô phỏng</th><th>Ảnh thật</th><th>Chênh</th><th>Xe tải thật</th></tr></thead><tbody>
+<tr><td>v1</td><td>Virtual KITTI 2, từ trọng số COCO</td><td>42,4%</td><td>16,8%</td><td>25,6</td><td>0,9%</td></tr>
+<tr><td>v2</td><td>Ảnh SHIFT, chỉnh màu, nhãn nháp ảnh thật</td><td>43,4%</td><td>23,6%</td><td>19,9</td><td>4,8%</td></tr>
+<tr><td>v3</td><td>Ảnh nét 960px, tăng ảnh có xe tải</td><td>63,7%</td><td>31,1%</td><td>32,6</td><td>9,2%</td></tr>
+<tr class="chot"><td>v4</td><td>YOLO11m, dán thêm 6.177 xe tải</td><td>67,4%</td><td>36,5%</td><td>30,8</td><td>21,4%</td></tr></tbody></table>
+<p class="phu" style="margin-top:34px">Chênh thấp nhất là v2. Từ v3, điểm mô phỏng tăng nhanh hơn điểm ảnh thật nên mức chênh rộng ra.</p></div></section>
+
+<section class="trang" id="cachdo"><div class="le"><h2>Các con số được đo thế nào</h2><dl class="do"><dt>Điểm mAP@0.5</dt><dd>Khung trùng nhãn chuẩn từ 50% trở lên thì tính đúng. Chấm không bật TTA.</dd><dt>Bộ ảnh của nhóm</dt><dd>5.688 ảnh mô phỏng và 2.996 ảnh thật BDD100K cho v1 đến v4. Trên đủ 10.000 ảnh BDD100K val, v4 đạt 31,9%. Có 666 ảnh mô phỏng từng nằm trong ảnh học của v3 và v4, nên mức chênh có thể cao hơn thực tế.</dd><dt>So hai model</dt><dd>Trên 7.598 ảnh, Model 1 đạt 55,0% và Model 2 v2 đạt 58,5%. Mức hơn 3,6 điểm tính từ số chưa làm tròn, khoảng tin cậy 95% là 2,9 đến 4,2.</dd><dt>Thời gian sửa nhãn</dt><dd>Gán từ đầu 20 ảnh hết 25 phút 2 giây, sửa nháp 20 ảnh khác hết 14 phút 44 giây. Chưa đánh giá độ chính xác của nhãn.</dd><dt>Số khung phải làm</dt><dd>Số xe bị sót cộng số khung thừa, trên 7.598 ảnh có 75.167 xe. Ngưỡng tin cậy: ô tô 0,25, xe tải 0,30. Ở ngưỡng 0,15: v4 bớt 25,4%, Model 2 v2 bớt 33,0%.</dd><dt>Màu khung trong ảnh</dt><dd>Xanh là đúng, đỏ là xe có trong nhãn chuẩn mà model bỏ sót, vàng là khung thừa hoặc sai loại xe.</dd><dt>Ảnh minh họa</dt><dd>Được chọn vì thấy rõ khác biệt, không phải ảnh ngẫu nhiên.</dd></dl></div></section>
+<div id="so"></div></main>
+
+<dialog id="dgio"><form method="dialog"><h3>Thời gian sửa nhãn</h3><p>Nhập số giây trung bình mỗi ảnh. Số này hiện ở trang công sửa và trang kết luận, chỉ lưu trên máy này.</p><label>Gán từ đầu <input id="g1" type="number" min="0" step="0.1"></label><label>Sửa từ nháp <input id="g2" type="number" min="0" step="0.1"></label><button value="luu">Lưu</button><button value="xoa">Về số của nhóm</button></form></dialog>
+<dialog id="dtro"><form method="dialog"><h3>Phím điều khiển</h3><p><kbd>→</kbd>Trang sau</p><p><kbd>←</kbd>Trang trước</p><p><kbd>F</kbd>Toàn màn hình</p><p><kbd>P</kbd>Mở lời thoại và đồng hồ</p><p><kbd>1 2 3</kbd>Đổi ảnh ở trang demo</p><p><kbd>T</kbd>Nhập thời gian sửa nhãn</p><p><kbd>?</kbd>Mở bảng này</p><button>Đóng</button></form></dialog>
+<script>
+// Giây mỗi ảnh, theo báo cáo bấm giờ của nhóm: 1.502,40 và 884,29 giây cho 20 ảnh. Đo lại thì sửa ở đây
+const THOI_GIAN={tuDau:75.12,suaNhap:44.21};
+const D={{D}},A={{A}},NOI={{NOI}};
+const $=(s,g=document)=>g.querySelector(s),$$=(s,g=document)=>[...g.querySelectorAll(s)];
+const so=(x,n=1)=>(Math.round(x*10**n+1e-6)/10**n).toFixed(n).replace('.',',');
+const khung=(b,lop='',i=0,chu='')=>`<div class="k ${lop}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%;--i:${i}">${chu?`<span${b[1]<16?' class="trong"':''}>${chu}</span>`:''}</div>`;
+// bìa: hai ảnh, vạch kẻ đường làm ranh giới
+$('#bia').innerHTML=`<div class="anh trai"><div class="anh" style="left:-30px;top:-110px;width:1476px;height:830px;background-image:url(${A.sim})">${D.sim.map((b,i)=>khung(b,'',i)).join('')}</div></div>
+<div class="anh phai"><div class="anh" style="left:170px;top:-110px;width:1476px;height:830px;background-image:url(${A.that})">${D.that_gt.map((b,i)=>khung(b,'',i+8)).join('')}</div></div>
+<svg viewBox="0 0 1280 720"><path d="M691 0L563 720" stroke="#fff" stroke-width="18"/><path d="M691 0L563 720" stroke="#ffc629" stroke-width="10" stroke-dasharray="56 30"/></svg>
+<span class="nhan" style="left:56px;top:40px">Ảnh mô phỏng</span><span class="nhan" style="right:56px;top:40px">Ảnh thật</span>
+<div class="bang"><h1>Pre-label dữ liệu thật bằng model học từ dữ liệu mô phỏng</h1><p>Đề tài N3-10A, đội 009 (1 làm 4 phá)</p></div>`;
+const q=(id,a,h)=>{$(id).style.backgroundImage=`url(${A[a]})`;$(id).innerHTML=h};
+q('#q1','sim',D.sim.map(b=>khung(b)).join(''));
+q('#q2','that',D.that.filter(b=>b[4]!='sot').map(b=>khung(b)).join(''));
+q('#q3','that',D.that.filter(b=>b[4]!='thua').map(b=>khung(b,b[4]=='sot'?'them':'')).join(''));
+// biểu đồ chênh
+{const v=[['v1','Baseline',42.44,16.82],['v2','Thêm SHIFT',43.40,23.55],['v3','Ảnh nét 960',63.68,31.11],['v4','Pilot',67.38,36.54]],x=p=>190+p*12.2;
+let h=`<g font-size="19" fill="#5b6774"><circle cx="198" cy="16" r="9" fill="#0b4ea2"/><text x="216" y="23">Ảnh thật</text><circle cx="328" cy="16" r="7.5" fill="#fff" stroke="#262d35" stroke-width="3.5"/><text x="346" y="23">Ảnh mô phỏng</text><text x="500" y="23">Đoạn nối là mức chênh, tính bằng điểm</text></g>`;
+v.forEach(([a,b,s,t],i)=>{const y=100+i*108,m=i==3;h+=`<text x="0" y="${y+2}" font-size="30" font-weight="600" fill="${m?'#0b4ea2':'#262d35'}">${a}</text><text x="0" y="${y+28}" font-size="19" fill="#5b6774">${b}</text>
+<line x1="${x(t)}" x2="${x(s)}" y1="${y}" y2="${y}" stroke="${m?'#ffc629':'#b9c6d4'}" stroke-width="14"/><text x="${(x(s)+x(t))/2}" y="${y-18}" font-size="22" text-anchor="middle" fill="#262d35">chênh ${so(a=='v4'?30.84:Math.round((s-t)*100)/100)}</text>
+<circle cx="${x(t)}" cy="${y}" r="17" fill="#0b4ea2"/><circle cx="${x(s)}" cy="${y}" r="13" fill="#fff" stroke="#262d35" stroke-width="5"/>
+<text x="${x(t)-28}" y="${y+11}" font-size="${m||!i?34:27}" font-weight="600" text-anchor="end" fill="#0b4ea2">${so(t)}%</text><text x="${x(s)+26}" y="${y+9}" font-size="25" fill="#262d35">${so(s)}%</text>`});
+$('#bieudo').innerHTML=h}
+// demo
+const ANH=[['1_xe_tai_lon','Xe tải đen'],['2_dem_taxi','Ban đêm'],['3_duong_uot_xe_tai','Đường ướt']];
+function anh(i){const t=ANH[i][0];for(const w of['m1','v5']){const L=D[t][w];
+ $('#demo .'+w).innerHTML=`<div class="anh" style="background-image:url(${A[t]})">${L.map(b=>khung(b,b[4],0,b[2]*b[3]>55&&(b[4]=='sot'||b[6]>=30)?(b[4]=='sot'?'bỏ sót':(b[5]?'xe tải ':'ô tô ')+b[6]+'%'):'')).join('')}</div>`;
+ const n=k=>L.filter(b=>b[4]==k).length,d=n('dung'),s=n('sot');
+ $(w=='m1'?'#c1':'#c2').innerHTML=`<strong>${w=='m1'?'Model 1: chỉ ảnh thật':'Model 2 v2: thêm mô phỏng'}</strong>Thấy ${d} trên ${d+s} xe${n('thua')?`, vẽ thừa ${n('thua')}`:''}`}
+ $$('#demo .chon button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i))}
+$('#demo .chon').innerHTML=ANH.map(([t,n],i)=>`<button aria-label="${n}" title="${n}" style="background-image:url(${A[t]})"></button>`).join('');
+$$('#demo .chon button').forEach((b,i)=>b.onclick=()=>{anh(i);b.blur()});anh(0);
+const tay=$('#demo .tay');let keo=false;const dat=p=>$('#demo').style.setProperty('--x',Math.max(2,Math.min(98,p))+'%');
+tay.onpointerdown=e=>{keo=true;tay.setPointerCapture(e.pointerId)};tay.onpointerup=tay.onpointercancel=()=>{keo=false;tay.blur()};
+tay.onpointermove=e=>{if(keo){const r=$('#san').getBoundingClientRect();dat((e.clientX-r.left)/r.width*100)}};
+// thời gian
+let G={...THOI_GIAN};try{G=JSON.parse(localStorage.getItem('giay_moi_anh'))||G}catch{}
+function gio(){const p=(1-G.suaNhap/G.tuDau)*100,c=p>=0?'bớt':'thêm',q=so(Math.abs(p))+'%',m=Math.max(G.tuDau,G.suaNhap);
+ $('#congtit').textContent=`Sửa nháp ${c} ${q} thời gian so với gán từ đầu`;$('#t1').textContent=so(G.tuDau)+' giây';$('#t2').textContent=so(G.suaNhap)+' giây';
+ $('#t1').style.width=G.tuDau/m*760+'px';$('#t2').style.width=G.suaNhap/m*760+'px';$('#t3').textContent=`${c} ${q}`;$('#ketgio').textContent=(p>=0?'−':'+')+q}
+gio();$('#dgio').onclose=e=>{const r=e.target.returnValue;if(r=='luu'&&+$('#g1').value>0&&+$('#g2').value>0)G={tuDau:+$('#g1').value,suaNhap:+$('#g2').value};else if(r=='xoa')G={...THOI_GIAN};else return;try{r=='xoa'?localStorage.removeItem('giay_moi_anh'):localStorage.setItem('giay_moi_anh',JSON.stringify(G))}catch{}gio();e.target.returnValue=''};
+// điều hướng
+const T=$$('.trang'),CHINH=6;let n=0,cs=null,t0=null;
+function di(i){n=Math.max(0,Math.min(T.length-1,i));T.forEach((t,j)=>t.classList.toggle('hien',j==n));
+ const s=$('#so');s.className=n==0||T[n].id=='demo'?'an':T[n].id=='ket'||T[n].id=='quytrinh'?'sang':'';s.textContent=n<CHINH?`${n} / ${CHINH-1}`:'Trang dự phòng';
+ try{history.replaceState(null,'','#'+(n+1))}catch{}if(n==1&&!t0)t0=Date.now();if(n==0)t0=null;loi()}
+function loi(){if(!cs||cs.closed)return;const d=cs.document,x=NOI[T[n].id]||['','',''];d.getElementById('m').textContent=x[0];d.getElementById('l').textContent=x[1];d.getElementById('h').textContent=x[2]}
+function moLoi(){cs=window.open('','loithoai','width=760,height=640');if(!cs){alert('Trình duyệt đang chặn cửa sổ mới. Cho phép cửa sổ bật lên rồi nhấn P lại.');return}
+ cs.document.body.innerHTML='<div style="display:flex;justify-content:space-between;font-size:26px;font-weight:600"><span id="m"></span><span id="t">0:00</span></div><p id="l" style="white-space:pre-line;font-size:27px;line-height:1.5;margin:22px 0"></p><p id="h" style="white-space:pre-line;font-size:18px;line-height:1.5;color:#5b6774;border-top:2px solid #ccd6e0;padding-top:16px"></p>';
+ cs.document.title='Lời thoại';cs.document.body.style.cssText='font-family:Segoe UI,sans-serif;margin:28px;color:#262d35';cs.document.onkeydown=phim;loi()}
+setInterval(()=>{if(cs&&!cs.closed){const s=t0?Math.floor((Date.now()-t0)/1000):0,e=cs.document.getElementById('t');if(e){e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');e.style.color=s>300?'#d0261b':''}}},250);
+function phim(e){if($('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(k)&&!(k!='ArrowRight'&&e.target.tagName=='BUTTON')){e.preventDefault();di(n+1)}else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();di(n-1)}
+ else if(k=='Home')di(0);else if(k=='f'||k=='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ else if(k=='p'||k=='P')moLoi();else if(k=='t'||k=='T'){$('#g1').value=G.tuDau||'';$('#g2').value=G.suaNhap||'';$('#dgio').showModal()}else if(k=='?')$('#dtro').showModal();
+ else if('123'.includes(k)&&T[n].id=='demo')anh(k-1)}
+document.onkeydown=phim;
+$('#san').onclick=e=>{if(e.target.closest('button,a')||T[n].id=='demo')return;const r=$('#san').getBoundingClientRect();di(n+((e.clientX-r.left)/r.width<.25?-1:1))};
+function co(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#san').style.transform=`scale(${s}) translate(-50%,-50%)`}onresize=co;co();
+di((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>

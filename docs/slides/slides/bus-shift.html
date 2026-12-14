@@ -1,0 +1,26 @@
+<section id="bus-shift">
+<p class="eyebrow">Phân tích lỗi · lớp bus</p>
+<h2>“Bus” của SHIFT thực ra là xe van nhỏ</h2>
+<div class="row" style="gap:48px; align-items:flex-start">
+<img src="/_blob/27f4c51f96bb6889e75ba6881dd58597" alt="24 box có nhãn bus trong SHIFT, viền cam: hầu hết là xe van Volkswagen kiểu T2, không có xe buýt lớn" style="width:900px; height:600px; object-fit:contain; border-radius:12px; background:#14213D">
+<div class="col grow">
+<p class="small muted">Model COCO nhận 140 box bus của SHIFT thành:</p>
+<table style="font-size:28px">
+<tr><th>Nhận thành</th><th style="text-align:right">Số box</th><th style="text-align:right">Tỉ lệ</th></tr>
+<tr><td>car</td><td style="text-align:right">70</td><td style="text-align:right">50%</td></tr>
+<tr><td>không phát hiện</td><td style="text-align:right">45</td><td style="text-align:right">32%</td></tr>
+<tr><td>bus</td><td style="text-align:right">14</td><td style="text-align:right">10%</td></tr>
+<tr><td>truck</td><td style="text-align:right">11</td><td style="text-align:right">8%</td></tr>
+</table>
+<p class="note" style="margin-top:16px">Box bus của SHIFT có kích thước trung vị 46 × 27 px, nhỏ hơn cả box car (53 × 28 px).</p>
+<p class="body" style="font-size:28px"><b>Đã sửa:</b> ghép bus → car cho SHIFT, cùng quy ước với BDD100K và VKITTI2. E0 trên ảnh mô phỏng: 33,8 → 40,1.</p>
+</div>
+</div>
+<aside>Đây là một phát hiện từ phân tích lỗi. Khi đo mốc E0 lần đầu, mình thấy điểm AP của lớp bus trên ảnh mô phỏng chỉ khoảng hai, trong khi trên ảnh thật là bốn mươi. Chênh quá lớn ở đúng một lớp, nên mình đi kiểm tra.
+
+Bên trái là hai mươi bốn khung có nhãn bus trong SHIFT, viền cam. Gần như tất cả là xe van nhỏ kiểu Volkswagen, không có chiếc xe buýt lớn nào. Kích thước trung vị của các khung này chỉ khoảng bốn mươi sáu nhân hai mươi bảy điểm ảnh, còn nhỏ hơn cả khung xe hơi.
+
+Bên phải là kết quả khi cho model gốc dự đoán trên một trăm bốn mươi khung bus của SHIFT: một nửa bị nhận là xe hơi, ba mươi hai phần trăm không phát hiện được, chỉ mười phần trăm được nhận đúng là bus. Tức là model không sai, mà SHIFT và BDD100K gọi cùng một loại xe bằng hai cái tên khác nhau. Trong BDD100K, xe van được gán là xe hơi.
+
+Cách xử lý là ghép bus của SHIFT thành car, cùng quy ước với BDD100K và Virtual KITTI 2. Sau khi sửa, mình chuyển đổi lại SHIFT và đo lại E0: điểm trên ảnh mô phỏng tăng từ 33,8 lên 40,1. Hệ quả là từ giờ ảnh mô phỏng không còn xe buýt thật nào, nên model học từ mô phỏng sẽ không học được lớp bus. Đây là giới hạn của dữ liệu, không phải lỗi.</aside>
+</section>

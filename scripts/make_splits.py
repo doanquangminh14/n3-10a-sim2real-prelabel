@@ -48,6 +48,19 @@ def split_by_group(rows: list[dict], val_frac: float, seed: int) -> tuple[list[d
     return [r for r in rows if r["group"] not in val_groups], [r for r in rows if r["group"] in val_groups]
 
 
+def pick_car_heavy(items: list[str], n: int) -> list[str]:
+    """Xếp ảnh theo (ô tô - người đi bộ - xe tải - 3 x (xe máy + xe đạp)), bỏ ảnh không có ô tô, lấy n ảnh đầu."""
+    scored = []
+    for k, p in enumerate(items):
+        lab = YOLO_ROOT / (p.replace("/images/", "/labels/").rsplit(".", 1)[0] + ".txt")
+        c = [0] * 6
+        for line in filter(str.strip, lab.read_text(encoding="utf-8").splitlines()):
+            c[int(line.split()[0])] += 1
+        if c[0]:
+            scored.append((-(c[0] - c[3] - c[1] - 3 * (c[4] + c[5])), k, p))
+    return sorted(p for _, _, p in sorted(scored)[:n])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seed", type=int, default=0)
@@ -88,6 +101,27 @@ def main():
         lists["vkitti2_train"] = paths("vkitti2", [r for r in rows if r["group"] not in vs])
         lists["vkitti2_val"] = paths("vkitti2", [r for r in rows if r["group"] in vs])
 
+    # Bản nhỏ để train nhanh: 1/4 khung của MỌI chuỗi (khung liền nhau gần giống nhau)
+    if "shift_train" in lists:
+        lists["shift_train_quarter"] = sorted(lists["shift_train"])[::4]
+        lists["shift_val_fifth"] = sorted(lists["shift_val"])[::5]   # chỉ để theo dõi khi train
+        # Ca khó: mọi khung ban đêm trong shift_train (BDD val có 3.929 ảnh đêm để chấm; sương mù chỉ có 13)
+        ds = "shift_val" if args.shift_from_val else "shift_train"
+        night = set(paths(ds, [r for r in read_meta(ds) if r["timeofday"] == "night"]))
+        lists["shift_train_night"] = [x for x in sorted(lists["shift_train"]) if x in night]
+        # 2.000 khung đêm rải đều (tỉ lệ khoảng 1 sim : 1 thật cho kịch bản "chưa có ảnh đêm thật")
+        n8 = lists["shift_train_night"]
+        lists["shift_train_night_2k"] = [n8[i * len(n8) // 2000] for i in range(min(2000, len(n8)))]
+        # Bản cân loại vật: SHIFT có quá nhiều người đi bộ/xe máy so với BDD (43% và 4,8% so với 11% và 0,4%).
+        # Chọn 2.000 khung đêm có nhiều ô tô, ít người đi bộ/xe tải/xe máy/xe đạp -> tỉ lệ gần BDD hơn.
+        lists["shift_train_night_2k_bal"] = pick_car_heavy(n8, 2000)
+
+    # Ảnh sim đêm đã làm giống ảnh thật (scripts/make_sim_realistic.py), cùng 2.000 ảnh với shift_train_night_2k
+    if exists("shift_night_real"):
+        lists["shift_night_real"] = paths("shift_night_real", sorted(read_meta("shift_night_real"), key=lambda r: r["stem"]))
+    if exists("shift_night_cut"):
+        lists["shift_night_cut"] = paths("shift_night_cut", sorted(read_meta("shift_night_cut"), key=lambda r: r["stem"]))
+
     # ---- BDD100K val ----
     if exists("bdd100k_val"):
         rows = sorted(read_meta("bdd100k_val"), key=lambda r: r["stem"])
@@ -117,6 +151,10 @@ def main():
             n = round(len(rows) * pct / 100)
             lists[f"bdd_fewshot_{pct:g}pct"] = paths("bdd100k_train", rest[:n])  # lồng nhau: 1% ⊂ 5%
             used = max(used, n)
+        # Kịch bản "chưa có ảnh đêm thật": chỉ giữ ảnh ban ngày trong 5% ảnh thật
+        n5 = round(len(rows) * 5 / 100)
+        if 5 in args.fewshot_pcts:
+            lists["bdd_fewshot_5pct_day"] = paths("bdd100k_train", [r for r in rest[:n5] if r["timeofday"] == "daytime"])
         lists["bdd_pseudo_pool"] = paths("bdd100k_train", rest[used:])
         n_oracle = len(lists.get("shift_train", [])) or 10000
         lists["bdd_oracle"] = paths("bdd100k_train", rest[used: used + n_oracle])
@@ -163,6 +201,16 @@ def write_data_yamls() -> None:
     dump("sim_mix_fs1.yaml", sim_tr + ["bdd_fewshot_1pct"], sim_va, require="bdd_fewshot_1pct")  # E5
     dump("sim_mix_fs5.yaml", sim_tr + ["bdd_fewshot_5pct"], sim_va, require="bdd_fewshot_5pct")  # E6
     dump("sim_mix_pseudo.yaml", sim_tr + ["bdd_pseudo"], sim_va, require="bdd_pseudo")  # E7
+    dump("e1_fs5.yaml", ["shift_train_quarter", "bdd_fewshot_5pct"], ["shift_val_fifth"], require="bdd_fewshot_5pct")  # E1_fs5
+    dump("r_fs5.yaml", ["bdd_fewshot_5pct"], ["shift_val_fifth"], require="bdd_fewshot_5pct")  # R_fs5: đối chứng không sim
+    dump("e1_fs5_night.yaml", ["shift_train_night", "bdd_fewshot_5pct"], ["shift_val_fifth"], require="shift_train_night")  # E1_fs5_night
+    dump("r_fs1.yaml", ["bdd_fewshot_1pct"], ["shift_val_fifth"], require="bdd_fewshot_1pct")  # R_fs1, E1_ft1: 699 ảnh thật
+    dump("r_fs1_night.yaml", ["shift_train_night", "bdd_fewshot_1pct"], ["shift_val_fifth"], require="shift_train_night")  # R_fs1_night
+    dump("r_day.yaml", ["bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="bdd_fewshot_5pct_day")  # R_day: chỉ ảnh thật ban ngày
+    dump("r_day_night.yaml", ["shift_train_night_2k", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_train_night_2k")  # R_day_night
+    dump("r_day_night_bal.yaml", ["shift_train_night_2k_bal", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_train_night_2k_bal")  # R_day_night_bal
+    dump("r_day_night_real.yaml", ["shift_night_real", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_night_real")  # R_day_night_real
+    dump("r_day_night_cut.yaml", ["shift_night_cut", "bdd_fewshot_5pct_day"], ["shift_val_fifth"], require="shift_night_cut")  # R_day_night_cut
     dump("bdd_oracle.yaml", ["bdd_oracle"], ["bdd_val"], require="bdd_oracle")          # E8
     dump("bdd_val.yaml", [], ["bdd_val"])                                               # real-val
     dump("bdd_test.yaml", [], ["bdd_test"])

@@ -1,0 +1,33 @@
+<section id="e1-tong" class="dark">
+<p class="eyebrow">Kết quả · E1 (25 epoch, chỉ ảnh SHIFT)</p>
+<h2>Giỏi trên mô phỏng, mất 3/4 điểm trên ảnh thật</h2>
+<div class="row" style="flex:1; align-items:stretch">
+<div class="card rise" style="--i:1; justify-content:center">
+<p class="label">mAP@0.5 · sim-val (7.700 ảnh)</p>
+<p class="bignum sim">73,5</p>
+<p class="body muted">mAP@0.5:0.95 = 54,4</p>
+</div>
+<div class="card rise" style="--i:2; justify-content:center">
+<p class="label">mAP@0.5 · real-val (10.000 ảnh)</p>
+<p class="bignum real">17,6</p>
+<p class="body muted">mAP@0.5:0.95 = 8,2</p>
+</div>
+<div class="card rise" style="--i:3; justify-content:center">
+<p class="label">Chênh mAP@0.5 (sim − real)</p>
+<p class="bignum">+56,0</p>
+<p class="body muted">điểm · mất 76% · mAP@0.5:0.95: +46,3</p>
+</div>
+</div>
+<p class="note" style="margin-top:32px">So với E0 (không train): sim 40,1 · thật 45,8 · chênh −5,7. Sau khi học ảnh mô phỏng, điểm trên mô phỏng tăng 33,4 nhưng điểm trên ảnh thật giảm 28,2.</p>
+<aside>Đây là kết quả chính của hôm nay, và là con số Sim2Real đầu tiên của đề tài.
+
+Trên ảnh mô phỏng, E1 đạt mAP@0.5 là 73,5, tăng từ 40,1 của E0. Điều này dễ hiểu vì model vừa học đúng loại ảnh này.
+
+Nhưng trên ảnh thật, E1 chỉ đạt 17,6. Chênh mAP là cộng 56 điểm, nghĩa là model mất khoảng ba phần tư độ chính xác khi chuyển từ ảnh mô phỏng sang ảnh thật. Nhìn ở thang khắt khe hơn, mAP@0.5:0.95, thì mất 85 phần trăm, từ 54,4 xuống 8,2.
+
+Mình so với E0: E0 chưa học gì từ mô phỏng nhưng được 45,8 trên ảnh thật, còn E1 học xong chỉ được 17,6. Tức là chỉ học thuần ảnh mô phỏng không những chưa giúp mà còn làm model kém đi trên ảnh thật, giảm hơn 28 điểm so với model gốc.
+
+Con số này nằm cùng cỡ với tài liệu tham khảo mà quy trình dẫn, bài RealDriveSim, họ báo cáo model chỉ train trên SHIFT đạt khoảng 15 phần trăm trên ảnh thật. Điều kiện đo không giống hệt nên chỉ để tham khảo, nhưng nó cho thấy điểm thấp như vậy là bình thường với model chỉ học mô phỏng.
+
+Với đề tài, đây là baseline: nó cho thấy khoảng cách Sim2Real là rất lớn, và là mốc để các cải tiến về sau cố thu hẹp.</aside>
+</section>

@@ -1,0 +1,28 @@
+<section id="e0-dieukien" class="alt">
+<p class="eyebrow">Kết quả · E0 trên ảnh thật</p>
+<h2>Ban đêm kém hơn ban ngày 14 điểm</h2>
+<div class="row" style="gap:48px; flex:1">
+<div class="col grow">
+<h3 style="margin-bottom:8px">mAP@0.5 trên real-val theo thời điểm</h3>
+<div class="row">
+<div class="card rise" style="--i:1"><p class="label">Ban ngày · 5.258 ảnh</p><p class="num real">49,3</p></div>
+<div class="card rise" style="--i:2"><p class="label">Rạng sáng / chạng vạng · 778 ảnh</p><p class="num real">46,9</p></div>
+<div class="card rise" style="--i:3"><p class="label">Ban đêm · 3.929 ảnh</p><p class="num real">35,2</p></div>
+</div>
+<p class="note" style="margin-top:16px">Gần 40% real-val là ảnh đêm, nên điều kiện ánh sáng là điểm yếu chính của model gốc.</p>
+</div>
+<div class="col" style="width:560px; flex:none">
+<h3 style="margin-bottom:8px">Tại ngưỡng pre-label conf 0,25</h3>
+<div class="card rise" style="--i:4"><p class="label">Recall: vật thật được model tìm thấy</p><p class="num">52,6%</p></div>
+<div class="card rise" style="--i:5"><p class="label">Precision: box model vẽ là đúng</p><p class="num">76,5%</p></div>
+<p class="note">Gần một nửa số vật vẫn phải vẽ tay nếu pre-label bằng E0. Với pre-label, recall quan trọng hơn precision.</p>
+</div>
+</div>
+<aside>Mình tách kết quả E0 trên ảnh thật theo điều kiện chụp, dùng thuộc tính thời điểm có sẵn trong BDD100K.
+
+Ban ngày, mAP là 49,3. Rạng sáng và chạng vạng là 46,9. Ban đêm chỉ còn 35,2, thấp hơn ban ngày khoảng mười bốn điểm. Ảnh đêm chiếm gần bốn mươi phần trăm tập kiểm tra, nên ánh sáng là điểm yếu lớn nhất của model gốc.
+
+Bên phải là hai con số quan trọng cho mục tiêu pre-label, đo tại ngưỡng tin cậy 0,25. Recall là năm mươi hai phẩy sáu phần trăm: model chỉ tìm thấy hơn một nửa số vật thật một chút. Nghĩa là nếu dùng model gốc để pre-label, người gán nhãn vẫn phải vẽ tay gần một nửa số vật. Precision là bảy mươi sáu phẩy năm phần trăm: trong các khung model vẽ, khoảng ba phần tư là đúng, một phần tư còn lại phải xóa.
+
+Hai con số này là mốc để so sánh. Một model dùng được cho pre-label thì cần nâng được recall lên cao hơn mức này.</aside>
+</section>

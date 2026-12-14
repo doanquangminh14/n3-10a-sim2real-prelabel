@@ -1,0 +1,10 @@
+name: E1_fs5
+desc: "E1 học thêm 5% ảnh thật: 3.493 ảnh BDD train + 5.000 ảnh SHIFT, 15 epoch"
+model: runs/E1_shift/weights/best.pt
+data: configs/e1_fs5.yaml
+augment: default
+eval_weights: last       # val là ảnh mô phỏng nên không dùng để chọn epoch; không được chọn theo bdd_val (tập chấm điểm)
+train:
+  epochs: 15
+  batch: 8
+  save_period: 5         # giữ model ở các mốc để so sánh

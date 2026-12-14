@@ -1,0 +1,34 @@
+<section id="du-lieu">
+<p class="eyebrow">Bước 1 · Dữ liệu</p>
+<h2>Ba bộ dữ liệu đã tải và chuyển xong</h2>
+<div class="row" style="flex:1">
+<div class="card rise" style="--i:1">
+<p class="label">SHIFT val · mô phỏng chính</p>
+<p class="num sim">25.000 ảnh</p>
+<p class="body">500 chuỗi · 152.637 box · 5 lớp</p>
+<p class="body muted">Bản chép trên Hugging Face (máy chủ chính thức sập). Video 10 fps, lấy 1/10 khung.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="label">Virtual KITTI 2 · mô phỏng phụ</p>
+<p class="num sim">21.260 ảnh</p>
+<p class="body">5 cảnh · camera 0 · 154.783 box</p>
+<p class="body muted">Chỉ có car và truck. Tải từ trang chính thức, MD5 khớp.</p>
+</div>
+<div class="card rise" style="--i:3">
+<p class="label">BDD100K · ảnh thật</p>
+<p class="num real">79.863 ảnh</p>
+<p class="body">val 10.000 · train 69.863</p>
+<p class="body muted">Bản Kaggle, nhãn bản 2018. Train có 819.743 box thuộc 6 lớp chung.</p>
+</div>
+</div>
+<p class="note" style="margin-top:32px">6 lớp chung: car, truck, bus, pedestrian, motorcycle, bicycle. Chưa có SHIFT train nên SHIFT val được chia theo chuỗi để vừa train vừa kiểm tra.</p>
+<aside>Về dữ liệu, mình có ba bộ.
+
+SHIFT là bộ mô phỏng chính: hai mươi lăm nghìn ảnh từ năm trăm chuỗi video, với hơn một trăm năm mươi hai nghìn khung nhãn. Máy chủ chính thức của SHIFT hiện không truy cập được, nên mình dùng bản chép trên Hugging Face, đã kiểm tra mã băm khớp với giá trị công bố ở đó. Bản này là video mười khung hình mỗi giây, mình cắt lấy một khung trong mười khung để tương đương bản gốc.
+
+Virtual KITTI 2 là bộ mô phỏng phụ: hai mươi mốt nghìn ảnh từ năm cảnh, chỉ có xe hơi và xe tải, không có người đi bộ. Tải từ trang chính thức, mã MD5 khớp.
+
+BDD100K là bộ ảnh thật: gần tám mươi nghìn ảnh, trong đó mười nghìn ảnh val dùng để đo, không bao giờ đem đi train. Mình lấy từ Kaggle, nên nhãn là bản năm 2018 chứ không phải bản Detection 2020.
+
+Một lưu ý: SHIFT mình mới có tập val, chưa có tập train, nên tạm chia SHIFT val theo chuỗi, bốn trăm chuỗi để train và một trăm chuỗi để kiểm tra.</aside>
+</section>

@@ -1,0 +1,29 @@
+<section id="e1-tong" class="dark">
+<p class="eyebrow">Kết quả · E1 (25 epoch, chỉ ảnh SHIFT)</p>
+<h2>Giỏi trên mô phỏng, mất 3/4 điểm trên ảnh thật</h2>
+<div class="row" style="flex:1; align-items:stretch">
+<div class="card rise" style="--i:1; justify-content:center">
+<p class="label">mAP@0.5 · sim-val (7.700 ảnh)</p>
+<p class="bignum sim">73,5</p>
+<p class="body muted">mAP@0.5:0.95 = 54,4</p>
+</div>
+<div class="card rise" style="--i:2; justify-content:center">
+<p class="label">mAP@0.5 · real-val (10.000 ảnh)</p>
+<p class="bignum real">17,6</p>
+<p class="body muted">mAP@0.5:0.95 = 8,2</p>
+</div>
+<div class="card rise" style="--i:3; justify-content:center">
+<p class="label">Chênh mAP@0.5 (sim − real)</p>
+<p class="bignum">+56,0</p>
+<p class="body muted">điểm · mất 76% · mAP@0.5:0.95: +46,3</p>
+</div>
+</div>
+<p class="note" style="margin-top:32px">So với E0 (không train): sim 40,1 · thật 45,8 · chênh −5,7. Sau khi học ảnh mô phỏng, điểm trên mô phỏng tăng 33,4 nhưng điểm trên ảnh thật giảm 28,2.</p>
+<aside>Đây là kết quả chính của em, thí nghiệm E1. Em train model chỉ bằng 20 nghìn ảnh mô phỏng SHIFT, 25 epoch, mất khoảng 12 giờ trên máy cá nhân.
+
+Trên ảnh mô phỏng, điểm tăng từ 40,1 lên 73,5. Nghĩa là quá trình train chạy đúng và model có học được. Nhưng trên ảnh thật, model chỉ được 17,6 điểm. Chênh lệch là 56 điểm, tức là mất khoảng 76% khi chuyển từ ảnh mô phỏng sang ảnh thật.
+
+So với model gốc, E1 cũng thấp hơn trên ảnh thật: 17,6 so với 45,8. Theo em, nguyên nhân có thể là model đã quen với kiểu ảnh mô phỏng, nên nhận ảnh thật kém đi.
+
+Kết quả này thấp, nhưng nó cho em con số cụ thể về khoảng cách giữa mô phỏng và thực tế, đúng là điều đề tài cần đo.</aside>
+</section>

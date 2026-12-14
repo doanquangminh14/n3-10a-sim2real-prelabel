@@ -1,0 +1,54 @@
+<section id="e1-lop">
+<p class="eyebrow">Kết quả · AP@0.5 theo lớp</p>
+<h2>Xe tải, xe máy, xe đạp giảm mạnh nhất</h2>
+<p class="small" style="margin-bottom:16px"><b><span style="color:#2A78D6">■ E1 · ảnh mô phỏng</span></b>   <b><span style="color:#EB6834">■ E1 · ảnh thật</span></b>   <b><span style="color:#6B7487">■ E0 · ảnh thật (chưa train)</span></b></p>
+<div style="position:relative; width:1664px; height:560px">
+<svg aria-label="Biểu đồ cột AP@0.5 theo 5 lớp. Car: E1 mô phỏng 86,8, E1 thật 45,0, E0 thật 66,3. Truck: 72,6, 7,2, 39,7. Pedestrian: 77,2, 35,7, 57,8. Motorcycle: 66,2, 9,8, 34,8. Bicycle: 65,0, 7,7, 35,4" width="1664" height="560" viewBox="0 0 1664 560" xmlns="http://www.w3.org/2000/svg">
+<line x1="0" y1="480" x2="1664" y2="480" stroke="#8A93A6" stroke-width="2"/>
+<rect x="38.4" y="63.4" width="80" height="416.6" rx="4" fill="#2A78D6"/>
+<rect x="126.4" y="264" width="80" height="216" rx="4" fill="#EB6834"/>
+<rect x="214.4" y="161.8" width="80" height="318.2" rx="4" fill="#8A93A6"/>
+<rect x="371.2" y="131.5" width="80" height="348.5" rx="4" fill="#2A78D6"/>
+<rect x="459.2" y="445.4" width="80" height="34.6" rx="3" fill="#EB6834"/>
+<rect x="547.2" y="289.4" width="80" height="190.6" rx="4" fill="#8A93A6"/>
+<rect x="704" y="109.4" width="80" height="370.6" rx="4" fill="#2A78D6"/>
+<rect x="792" y="308.6" width="80" height="171.4" rx="4" fill="#EB6834"/>
+<rect x="880" y="202.6" width="80" height="277.4" rx="4" fill="#8A93A6"/>
+<rect x="1036.8" y="162.2" width="80" height="317.8" rx="4" fill="#2A78D6"/>
+<rect x="1124.8" y="433" width="80" height="47" rx="3" fill="#EB6834"/>
+<rect x="1212.8" y="313" width="80" height="167" rx="4" fill="#8A93A6"/>
+<rect x="1369.6" y="168" width="80" height="312" rx="4" fill="#2A78D6"/>
+<rect x="1457.6" y="443" width="80" height="37" rx="3" fill="#EB6834"/>
+<rect x="1545.6" y="310.3" width="80" height="169.7" rx="4" fill="#8A93A6"/>
+</svg>
+<p class="vl" style="left:23.4px; top:27px">86,8</p>
+<p class="vl" style="left:111.4px; top:228px">45,0</p>
+<p class="vl" style="left:199.4px; top:126px">66,3</p>
+<p class="vl" style="left:356.2px; top:95px">72,6</p>
+<p class="vl" style="left:444.2px; top:409px"><b>7,2</b></p>
+<p class="vl" style="left:532.2px; top:253px">39,7</p>
+<p class="vl" style="left:689px; top:73px">77,2</p>
+<p class="vl" style="left:777px; top:272px">35,7</p>
+<p class="vl" style="left:865px; top:166px">57,8</p>
+<p class="vl" style="left:1021.8px; top:126px">66,2</p>
+<p class="vl" style="left:1109.8px; top:397px"><b>9,8</b></p>
+<p class="vl" style="left:1197.8px; top:277px">34,8</p>
+<p class="vl" style="left:1354.6px; top:132px">65,0</p>
+<p class="vl" style="left:1442.6px; top:407px"><b>7,7</b></p>
+<p class="vl" style="left:1530.6px; top:274px">35,4</p>
+<p class="cl" style="left:36.4px">car</p>
+<p class="cl" style="left:369.2px">truck</p>
+<p class="cl" style="left:702px">pedestrian</p>
+<p class="cl" style="left:1034.8px">motorcycle</p>
+<p class="cl" style="left:1367.6px">bicycle</p>
+</div>
+<aside>Slide này là điểm AP của từng lớp, mỗi lớp có ba cột. Cột xanh là E1 trên ảnh mô phỏng, cột cam là E1 trên ảnh thật, cột xám là E0, model gốc chưa train, trên ảnh thật. Lớp bus không vẽ vì sau khi ghép bus thành car, dữ liệu mô phỏng không còn xe buýt nào, nên không có điểm để so.
+
+Cột xanh rất cao ở mọi lớp, từ 65 đến 87: model nhận ảnh mô phỏng rất tốt. Cột cam thì thấp hơn nhiều. Xe hơi giảm từ 87 xuống 45. Người đi bộ từ 77 xuống 36.
+
+Đáng chú ý nhất là xe tải, xe máy và xe đạp: chỉ còn từ 7 đến 10 điểm trên ảnh thật, trong khi model gốc E0, cột xám, được 35 đến 40.
+
+Mình có hai giả thuyết, chưa kiểm chứng riêng từng cái. Một là dữ liệu ít: trong SHIFT, xe máy chỉ có khoảng bảy nghìn box và xe đạp năm nghìn box, so với hơn sáu mươi nghìn box xe hơi. Hai là lệch định nghĩa nhãn: box xe đạp của SHIFT bao cả người lái, còn BDD100K tách riêng xe và người lái.
+
+Điểm chung ở mọi lớp: cột cam đều thấp hơn cột xám, tức là E1 kém hơn model gốc trên ảnh thật ở tất cả các lớp.</aside>
+</section>

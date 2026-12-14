@@ -1,0 +1,10 @@
+name: R_fs5_night
+desc: "Thêm sim ban đêm, không qua E1: YOLO26s + 3.493 ảnh BDD train + 5.000 ảnh SHIFT ban đêm, 15 epoch"
+model: yolo26s.pt
+data: configs/e1_fs5_night.yaml
+augment: default
+eval_weights: last       # như E1_fs5: lấy epoch cuối, không chọn epoch theo điểm
+train:                   # giữ y hệt E1_fs5 để so sánh công bằng
+  epochs: 15
+  batch: 8
+  save_period: 5

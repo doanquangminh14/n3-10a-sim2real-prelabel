@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bàn gán nhãn xe</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Bàn gán nhãn xe (model v6)</h1>
+  <label class="btn main">Thêm ảnh<input id="files" type="file" accept="image/*" multiple hidden></label>
+  <button id="run" disabled>Gán nhãn tất cả</button>
+  <button id="measure" disabled>Bắt đầu đo giờ</button>
+  <span class="grow"></span>
+  <a class="btn" href="sosanh.html" style="text-decoration:none">So sánh 2 model</a>
+  <button id="cvat" disabled>Tải nhãn cho CVAT</button>
+  <button id="ls" disabled>Tải nhãn cho Label Studio</button>
+</header>
+<div id="status" role="status">Thêm ảnh để bắt đầu. Ảnh chỉ xử lý trên máy bạn.</div>
+<main>
+  <aside id="left"><h2>Ảnh <span id="count"></span></h2><ol id="list"></ol></aside>
+  <section id="stage">
+    <div id="bar">
+      <button id="prev" title="Phím A">Ảnh trước</button>
+      <button id="next" title="Phím D">Ảnh sau</button>
+      <span id="mode"></span><span class="grow"></span>
+      <span id="clock">0,0 giây</span>
+      <button id="done" class="main" title="Phím Enter" disabled>Xong ảnh này</button>
+    </div>
+    <div id="wrap"><canvas id="cv" tabindex="0"></canvas><p id="empty">Kéo thả ảnh vào đây</p></div>
+  </section>
+  <aside id="right">
+    <h2>Loại xe khi vẽ</h2>
+    <div class="seg"><button id="c0" class="on">1 · Ô tô</button><button id="c1">2 · Xe tải</button></div>
+    <h2>Ngưỡng tin cậy</h2>
+    <label>Ô tô <output id="t0o"></output><input id="t0" type="range" min="0.05" max="0.9" step="0.05" value="0.25"></label>
+    <label>Xe tải <output id="t1o"></output><input id="t1" type="range" min="0.05" max="0.9" step="0.05" value="0.3"></label>
+    <p class="hint">Hạ thấp: ít sót, nhiều khung thừa hơn. Ảnh đã sửa tay sẽ giữ nguyên.</p>
+    <h2>Khung trong ảnh</h2>
+    <dl><dt><i class="k car"></i>Ô tô</dt><dd id="nc">0</dd><dt><i class="k truck"></i>Xe tải</dt><dd id="nt">0</dd><dt><i class="k uns"></i>Cần kiểm tra</dt><dd id="nu">0</dd></dl>
+    <h2>Kết quả bấm giờ</h2>
+    <div id="result"><p class="hint">Chưa có số đo. Bấm “Bắt đầu đo giờ”: ảnh được chia xen kẽ, một nửa vẽ từ đầu, một nửa sửa nhãn máy.</p></div>
+    <button id="csv" disabled>Tải bảng giờ (CSV)</button>
+    <h2>Phím tắt</h2>
+    <p class="keys"><kbd>Kéo</kbd> vẽ khung · <kbd>Bấm</kbd> chọn khung · <kbd>Del</kbd> xóa · <kbd>1</kbd> <kbd>2</kbd> đổi loại · <kbd>Tab</kbd> khung cần kiểm tra · <kbd>C</kbd> xác nhận đúng · <kbd>Ctrl Z</kbd> hoàn tác · <kbd>Lăn chuột</kbd> phóng to · <kbd>Chuột phải</kbd> dời ảnh · <kbd>0</kbd> vừa khung · <kbd>A</kbd> <kbd>D</kbd> đổi ảnh · <kbd>Enter</kbd> xong</p>
+  </aside>
+</main>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

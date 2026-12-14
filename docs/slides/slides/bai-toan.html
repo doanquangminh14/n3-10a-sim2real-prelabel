@@ -1,0 +1,28 @@
+<section id="bai-toan">
+<p class="eyebrow">Bài toán</p>
+<h2>Học ảnh mô phỏng, gán nhãn trước ảnh thật</h2>
+<div class="row" style="flex:1">
+<div class="card rise" style="--i:1">
+<p class="label">Chỉ số 1 · khoảng cách Sim2Real</p>
+<p class="num">Chênh mAP</p>
+<p class="body">= mAP trên sim-val − mAP trên real-val</p>
+<p class="body muted">Model mất bao nhiêu độ chính xác khi chuyển từ ảnh mô phỏng sang ảnh thật.</p>
+<p class="pill done">Đã đo</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="label">Chỉ số 2 · lợi ích cho người gán nhãn</p>
+<p class="num">Tỉ lệ tiết kiệm</p>
+<p class="body">= 1 − thời gian sửa pre-label / thời gian gán từ đầu</p>
+<p class="body muted">Đo trên CVAT với 2 người gán, kèm chất lượng nhãn cuối.</p>
+<p class="pill">Cần model đã train và người gán</p>
+</div>
+</div>
+<p class="note" style="margin-top:32px"><b>Ý tưởng:</b> ảnh mô phỏng có nhãn sẵn, miễn phí; ảnh thật phải gán tay, tốn công. Chênh mAP càng nhỏ thì model học từ mô phỏng càng dùng được cho ảnh thật.</p>
+<aside>Ý tưởng của đề tài xuất phát từ chi phí gán nhãn. Với ảnh thật, phải có người vẽ khung quanh từng chiếc xe, từng người đi bộ, rất tốn công. Còn ảnh mô phỏng thì máy tính biết sẵn mọi vật nằm ở đâu, nên có nhãn miễn phí.
+
+Vì vậy đề tài thử làm như sau: dạy model bằng ảnh mô phỏng, rồi cho model tự vẽ khung sẵn lên ảnh thật, người gán nhãn chỉ cần sửa lại.
+
+Để biết ý tưởng này có đáng làm không, mình đo hai chỉ số. Chỉ số một là chênh mAP, tức là mAP trên ảnh mô phỏng trừ mAP trên ảnh thật. mAP là điểm đo độ chính xác của model, thang từ 0 đến 100, càng cao càng tốt. Chênh càng nhỏ nghĩa là model học từ mô phỏng càng dùng được trên ảnh thật.
+
+Chỉ số hai là tỉ lệ tiết kiệm thời gian: sửa nhãn có sẵn nhanh hơn vẽ từ đầu bao nhiêu phần trăm. Chỉ số này cần model đã train xong và cần hai người gán nhãn trên CVAT, nên hiện chưa đo. Hôm nay mình báo cáo chỉ số một.</aside>
+</section>

@@ -45,6 +45,10 @@ class _Tee:
     def isatty(self):
         return False
 
+    def __getattr__(self, name):
+        # Thư viện khác (vd. ray trên Kaggle) đọc sys.stdout.encoding, .fileno()...: lấy từ luồng gốc (màn hình)
+        return getattr(self.streams[0], name)
+
 
 def start_log(script: str) -> Path:
     """Ghi lại MỌI lần chạy script làm bằng chứng: lệnh, thời gian, commit git, toàn bộ output.
@@ -70,6 +74,9 @@ def start_log(script: str) -> Path:
     f.write(f"# thời gian : {now:%Y-%m-%d %H:%M:%S}\n# lệnh      : {' '.join([Path(sys.executable).name, *sys.argv])}\n"
             f"# commit    : {commit}{' (có thay đổi chưa commit trong scripts/configs)' if dirty else ''}\n"
             f"# DATA_ROOT : {DATA_ROOT}\n\n")
+    for st in (sys.stdout, sys.stderr):  # console Windows cp1252 không in được tiếng Việt
+        if hasattr(st, "reconfigure"):
+            st.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout = _Tee(sys.__stdout__ if sys.stdout is None else sys.stdout, f)
     sys.stderr = _Tee(sys.__stderr__ if sys.stderr is None else sys.stderr, f)  # cả lỗi / traceback
     print(f"[log] {path.relative_to(REPO_ROOT)}")
