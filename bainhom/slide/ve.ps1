@@ -1,0 +1,1 @@
+$d="D:\repo_github\n3-10a-sim2real-prelabel\bainhom\slide"; $a=New-Object -ComObject PowerPoint.Application; $p=$a.Presentations.Open("$d\Sim2Real_slide_ket_qua.pptx",-1,0,0); $p.SaveAs("$d\kq_png",18); $p.Close(); if ($a.Presentations.Count -eq 0) { $a.Quit() }

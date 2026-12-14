@@ -6,6 +6,7 @@ Model 6 lớp của repo (vd R_fs5_e40): giữ lớp 0, 1.
 
     python scripts/eval_2lop.py predict --name coco_yolo11m --model yolo11m.pt
     python scripts/eval_2lop.py predict --name v4_pilot6 --model bainhom/pilot6_best.pt
+    python scripts/eval_2lop.py predict --name v5_1280_tta --model <pt> --imgsz 1280 --tta --batch 4
     python scripts/eval_2lop.py report  --names coco_yolo11m v4_pilot6 ... --boot 200
 
 Dự đoán lưu ở runs/eval_2lop/<name>.pkl, bảng kết quả ở runs/eval_2lop/report.json.
@@ -21,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import REPO_ROOT, YOLO_ROOT  # noqa: E402
-from evaluate import match, predict_all, read_list  # noqa: E402
+from evaluate import match, predict_all, read_gt, read_list  # noqa: E402
 
 OUT = REPO_ROOT / "runs" / "eval_2lop"
 SUBSETS = {"Toàn bộ": None, "Ban ngày": ("timeofday", "daytime"), "Ban đêm": ("timeofday", "night"),
@@ -44,7 +45,10 @@ def cmd_predict(a):
         remap = {i: i for i in names if names[i] in ("car", "truck") and i in (0, 1)}
     print(a.name, "· lớp:", {names[k]: ["car", "truck"][v] for k, v in remap.items()})
     imgs = read_list("bdd_val")
-    stats = predict_all(m, imgs, 960, 16, 0, remap)
+    if a.imgsz == 960 and not a.tta:
+        stats = predict_all(m, imgs, 960, 16, 0, remap)
+    else:
+        stats = predict_tta(m, imgs, a.imgsz, a.batch, remap, a.tta)
     small = {}
     for k, x in stats.items():
         gb, gc = keep2(x["gb"], x["gc"])
@@ -54,6 +58,29 @@ def cmd_predict(a):
     OUT.mkdir(parents=True, exist_ok=True)
     pickle.dump({"model": str(a.model), "stats": small}, open(OUT / f"{a.name}.pkl", "wb"))
     print("->", OUT / f"{a.name}.pkl")
+
+
+def predict_tta(m, imgs, imgsz, batch, remap, tta):
+    """Như evaluate.predict_all nhưng có thêm TTA (augment=True: lật ngang + nhiều cỡ ảnh, gộp bằng NMS) và cỡ ảnh khác."""
+    import time
+
+    out, t0 = {}, time.time()
+    for s in range(0, len(imgs), batch):
+        chunk = imgs[s: s + batch]
+        for p, r in zip(chunk, m.predict([str(x) for x in chunk], imgsz=imgsz, conf=0.001, iou=0.7, max_det=300,
+                                         device=0, verbose=False, stream=True, augment=tta)):
+            b = r.boxes
+            box, cls, conf = b.xyxy.cpu().numpy(), b.cls.cpu().numpy().astype(int), b.conf.cpu().numpy()
+            keep = np.array([c in remap for c in cls], dtype=bool)
+            box, conf = box[keep], conf[keep]
+            cls = np.array([remap[c] for c in cls[keep]], dtype=int)
+            h, w = r.orig_shape
+            gb, gc = read_gt(p, w, h)
+            out[p.stem] = {"pb": box, "pc": cls, "conf": conf, "gb": gb, "gc": gc}
+        if (s // batch) % 50 == 0:
+            n = s + len(chunk); print(f"  {n}/{len(imgs)} · {1000 * (time.time() - t0) / n:.0f} ms/ảnh", flush=True)
+    print(f"  tổng {time.time() - t0:.0f}s · {1000 * (time.time() - t0) / len(imgs):.0f} ms/ảnh", flush=True)
+    return out
 
 
 def concat(stats, keys):
@@ -124,7 +151,7 @@ def cmd_report(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("predict"); p.add_argument("--name", required=True); p.add_argument("--model", required=True)
+    p = sub.add_parser("predict"); p.add_argument("--name", required=True); p.add_argument("--model", required=True); p.add_argument("--imgsz", type=int, default=960); p.add_argument("--tta", action="store_true"); p.add_argument("--batch", type=int, default=8)
     r = sub.add_parser("report"); r.add_argument("--names", nargs="+", required=True); r.add_argument("--boot", type=int, default=0)
     a = ap.parse_args()
     {"predict": cmd_predict, "report": cmd_report}[a.cmd](a)
